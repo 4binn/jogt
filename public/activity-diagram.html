@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagram Sistem — Sistem Job Order Gajah Tunggal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #F8FAFC;
+            color: #1E293B;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .page-header h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: #0F172A;
+            letter-spacing: -0.5px;
+        }
+        .page-header p {
+            font-size: 15px;
+            color: #64748B;
+            margin-top: 6px;
+        }
+
+        /* Tab Switcher */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+        .tab-button {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid #E2E8F0;
+            outline: none;
+        }
+        .tab-button.active {
+            background: #2563EB;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            border-color: #2563EB;
+        }
+        .tab-button.inactive {
+            background: #FFFFFF;
+            color: #64748B;
+            border-color: #E2E8F0;
+        }
+        .tab-button.inactive:hover {
+            background: #F1F5F9;
+            color: #0F172A;
+        }
+
+        .diagram-section {
+            background: #FFFFFF;
+            border-radius: 14px;
+            padding: 28px 32px 32px;
+            margin: 0 auto 44px;
+            max-width: 1300px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 6px 16px rgba(0,0,0,0.04);
+        }
+
+        .diagram-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+        .diagram-subtitle {
+            font-size: 13px;
+            color: #94A3B8;
+            margin-bottom: 22px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .svg-wrap {
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+            padding: 8px 0;
+            background: #FFFFFF;
+        }
+
+        .legend {
+            text-align: center;
+            margin: 44px auto 0;
+            max-width: 1300px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #E2E8F0;
+        }
+        .legend h3 { font-size: 14px; font-weight: 600; color: #475569; margin-bottom: 14px; }
+        .legend-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #475569;
+        }
+        .legend-swatch {
+            width: 28px;
+            height: 18px;
+            border-radius: 4px;
+            border: 1.5px solid;
+            flex-shrink: 0;
+        }
+        .legend-shape {
+            flex-shrink: 0;
+        }
+
+        @media print {
+            body { background: #fff; padding: 10px; }
+            .diagram-section { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+            .tab-container { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-header">
+    <h1>Diagram Arsitektur Sistem</h1>
+    <p>Sistem Manajemen Job Order &mdash; PT Gajah Tunggal Tbk</p>
+</div>
+
+<div class="tab-container">
+    <button class="tab-button active" onclick="showTab('usecase')">UML Use Case</button>
+    <button class="tab-button inactive" onclick="showTab('activity')">Activity Diagram</button>
+    <button class="tab-button inactive" onclick="showTab('sequence')">Sequence Diagram</button>
+    <button class="tab-button inactive" onclick="showTab('class')">Class Diagram</button>
+    <button class="tab-button inactive" onclick="showTab('erd')">ERD Diagram</button>
+</div>
+
+<!-- ==================== TAB 1: USE CASE ==================== -->
+<div id="tab-usecase" class="tab-content">
+    <div class="diagram-section">
+        <div class="diagram-title">UML Use Case Diagram</div>
+        <div class="diagram-subtitle">Pemetaan Fungsionalitas (System Boundary) & Hubungan Aktor ke Modul Utama</div>
+        <div class="svg-wrap" id="u_diagram"></div>
+    </div>
+
+    <div class="legend">
+        <h3>Keterangan Batas Sistem (System Boundary) & Aktor</h3>
+        <div class="legend-grid">
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#EFF6FF;border-color:#BFDBFE;"></div>
+                1. Authentikasi
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#FDF2F8;border-color:#FBCFE8;"></div>
+                2. Manajemen Profile
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#ECFDF5;border-color:#A7F3D0;"></div>
+                3. Manajemen Job Order
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#FFF7ED;border-color:#FED7AA;"></div>
+                4. Pelaksanaan & Penugasan
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#FEF9C3;border-color:#FEF08A;"></div>
+                5. Approval & TTD
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#FAF5FF;border-color:#E9D5FF;"></div>
+                6. Proses Otomatis
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TAB 2: ACTIVITY ==================== -->
+<div id="tab-activity" class="tab-content" style="display:none;">
+    <div class="diagram-section">
+        <div class="diagram-title">1. Login / Autentikasi</div>
+        <div class="diagram-subtitle">Alur login, registrasi, lupa password, dan logout pengguna</div>
+        <div class="svg-wrap" id="d_auth"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">2. Manajemen Profil</div>
+        <div class="diagram-subtitle">Alur edit profil, ubah password, dan hapus akun</div>
+        <div class="svg-wrap" id="d_profile"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">3. Pembuatan Job Order</div>
+        <div class="diagram-subtitle">Alur pembuatan Job Order baru oleh Admin departemen pemesan</div>
+        <div class="svg-wrap" id="d1"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">4. Proses Approval (Sisi Pemesan)</div>
+        <div class="diagram-subtitle">Alur persetujuan bertingkat oleh Section Head dan Dept Head departemen pemesan</div>
+        <div class="svg-wrap" id="d2"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">5. Pengerjaan &amp; Penyelesaian</div>
+        <div class="diagram-subtitle">Alur pengerjaan oleh Team Leader, dan verifikasi akhir oleh SH &amp; DH Pelaksana</div>
+        <div class="svg-wrap" id="d3"></div>
+    </div>
+
+    <div class="legend">
+        <h3>Keterangan Simbol Activity Diagram</h3>
+        <div class="legend-grid">
+            <div class="legend-item">
+                <svg class="legend-shape" width="28" height="18"><circle cx="14" cy="9" r="7" fill="#1E293B"/></svg>
+                Start / End
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#DBEAFE;border-color:#93C5FD;"></div>
+                Aktivitas (User)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#D1FAE5;border-color:#6EE7B7;"></div>
+                Aktivitas (System)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#EDE9FE;border-color:#A78BFA;"></div>
+                Aktivitas (Database)
+            </div>
+            <div class="legend-item">
+                <svg class="legend-shape" width="28" height="18"><polygon points="14,1 27,9 14,17 1,9" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/></svg>
+                Keputusan (Decision)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TAB 3: SEQUENCE ==================== -->
+<div id="tab-sequence" class="tab-content" style="display:none;">
+    <div class="diagram-section">
+        <div class="diagram-title">1. Login / Autentikasi</div>
+        <div class="diagram-subtitle">Alur pesan login, registrasi, lupa password, dan logout pengguna</div>
+        <div class="svg-wrap" id="s_auth"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">2. Manajemen Profil</div>
+        <div class="diagram-subtitle">Alur pesan edit profil, ubah password, dan hapus akun</div>
+        <div class="svg-wrap" id="s_profile"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">3. Pembuatan Job Order</div>
+        <div class="diagram-subtitle">Alur pesan pembuatan Job Order baru oleh Admin departemen pemesan</div>
+        <div class="svg-wrap" id="s1"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">4. Proses Approval (Sisi Pemesan)</div>
+        <div class="diagram-subtitle">Alur pesan persetujuan bertingkat oleh Section Head dan Dept Head departemen pemesan</div>
+        <div class="svg-wrap" id="s2"></div>
+    </div>
+
+    <div class="diagram-section">
+        <div class="diagram-title">5. Pengerjaan &amp; Penyelesaian</div>
+        <div class="diagram-subtitle">Alur pesan pengerjaan oleh Team Leader, dan approval akhir oleh SH &amp; DH Pelaksana</div>
+        <div class="svg-wrap" id="s3"></div>
+    </div>
+
+    <div class="legend">
+        <h3>Keterangan Simbol &amp; Warna Sequence Diagram</h3>
+        <div class="legend-grid">
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#DBEAFE;border-color:#93C5FD;"></div>
+                User / Aktor Pemesan
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#D1FAE5;border-color:#6EE7B7;"></div>
+                System (Laravel App)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#EDE9FE;border-color:#A78BFA;"></div>
+                Database (MySQL)
+            </div>
+            <div class="legend-item">
+                <svg class="legend-shape" width="36" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#475569" stroke-width="1.5" marker-end="url(#legend-call-sec)"/><defs><marker id="legend-call-sec" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="7" markerHeight="5" orient="auto"><polygon points="0 0,10 4,0 8" fill="#475569"/></marker></defs></svg>
+                Kirim Pesan (Call)
+            </div>
+            <div class="legend-item">
+                <svg class="legend-shape" width="36" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#legend-ret-sec)"/><defs><marker id="legend-ret-sec" viewBox="0 0 10 8" refX="10" refY="4" markerWidth="7" markerHeight="5" orient="auto"><polygon points="0 0,10 4,0 8" fill="#94A3B8"/></marker></defs></svg>
+                Kembalian Data (Return)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TAB 4: CLASS ==================== -->
+<div id="tab-class" class="tab-content" style="display:none;">
+    <div class="diagram-section">
+        <div class="diagram-title">Class Diagram &mdash; Job Order System</div>
+        <div class="diagram-subtitle">Struktur hubungan Controller (UI Handler), Request (Validation), dan Model (Database)</div>
+        <div class="svg-wrap" id="c_diagram"></div>
+    </div>
+
+    <div class="legend">
+        <h3>Keterangan Simbol &amp; Hubungan Kelas</h3>
+        <div class="legend-grid">
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#EFF6FF;border-color:#93C5FD;"></div>
+                Controller (UI Handler)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#ECFDF5;border-color:#6EE7B7;"></div>
+                Request (Form Validation)
+            </div>
+            <div class="legend-item">
+                <div class="legend-swatch" style="background:#F5F3FF;border-color:#A78BFA;"></div>
+                Model (Database Schema)
+            </div>
+            <div class="legend-item">
+                <svg class="legend-shape" width="36" height="10"><line x1="0" y1="5" x2="36" y2="5" stroke="#475569" stroke-width="1.5" marker-end="url(#legend-assoc-cls)"/><defs><marker id="legend-assoc-cls" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><polyline points="0 1, 10 5, 0 9" fill="none" stroke="#475569" stroke-width="1.5"/></marker></defs></svg>
+                Asosiasi (Association)
+            </div>
+            <div class="legend-item">
+                <svg class="legend-shape" width="36" height="10"><line x1="10" y1="5" x2="36" y2="5" stroke="#475569" stroke-width="1.5" marker-start="url(#legend-aggr-cls)"/><defs><marker id="legend-aggr-cls" viewBox="0 0 12 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto"><polygon points="0 5, 6 1.5, 12 5, 6 8.5" fill="#FFFFFF" stroke="#475569" stroke-width="1.5"/></marker></defs></svg>
+                Agregasi (Aggregation)
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== TAB 5: ERD ==================== -->
+<div id="tab-erd" class="tab-content" style="display:none;">
+    <div class="diagram-section">
+        <div class="diagram-title">Entity Relationship Diagram (ERD)</div>
+        <div class="diagram-subtitle">Struktur Hubungan Data Antara Tabel pada Basis Data Sistem Job Order</div>
+        <div class="svg-wrap" id="erd_diagram"></div>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   CORE RENDER ENGINE & TAB SWITCHER
+   ========================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+
+const THEME = {
+    // Basic Swimlanes
+    User:                  { hdr:'#2563EB', bg:'#EFF6FF', node:'#DBEAFE', bdr:'#93C5FD', txt:'#1E40AF' },
+    System:                { hdr:'#059669', bg:'#ECFDF5', node:'#D1FAE5', bdr:'#6EE7B7', txt:'#065F46' },
+    Database:              { hdr:'#7C3AED', bg:'#F5F3FF', node:'#EDE9FE', bdr:'#A78BFA', txt:'#5B21B6' },
+    Notifikasi:            { hdr:'#D97706', bg:'#FFFBEB', node:'#FEF3C7', bdr:'#FBBF24', txt:'#92400E' },
+    Approver:              { hdr:'#DC2626', bg:'#FEF2F2', node:'#FEE2E2', bdr:'#FCA5A5', txt:'#991B1B' },
+    
+    // Detailed Swimlanes (Pengerjaan)
+    'SH Pelaksana':        { hdr:'#2563EB', bg:'#EFF6FF', node:'#DBEAFE', bdr:'#93C5FD', txt:'#1E40AF' },
+    'Team Leader':         { hdr:'#7C3AED', bg:'#F5F3FF', node:'#EDE9FE', bdr:'#A78BFA', txt:'#5B21B6' },
+    'DH Pelaksana':        { hdr:'#DC2626', bg:'#FEF2F2', node:'#FEE2E2', bdr:'#FCA5A5', txt:'#991B1B' },
+    
+    // Class types
+    Controller:            { hdr:'#0f172a', bg:'#ffffff', bdr:'#0ea5e9', txt:'#334155' },
+    Request:               { hdr:'#0f172a', bg:'#ffffff', bdr:'#0ea5e9', txt:'#334155' },
+    Model:                 { hdr:'#0f172a', bg:'#ffffff', bdr:'#0ea5e9', txt:'#334155' }
+};
+
+// Layout constants for Activity
+const LW  = 200;   // lane width
+const RH  = 74;    // row height
+const NW  = 168;   // node width
+const NH  = 46;    // node height
+const NR  = 8;     // node corner radius
+const HH  = 42;    // header height
+const PAD = 20;    // outer padding
+const CR  = 11;    // start/end circle radius
+const DS  = 24;    // decision diamond half-size
+const FS  = 11;    // node font size
+
+function el(tag, a) {
+    const e = document.createElementNS(NS, tag);
+    if (a) for (const k in a) e.setAttribute(k, a[k]);
+    return e;
+}
+
+function showTab(tabId) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(el => {
+        el.style.display = 'none';
+    });
+    // Set buttons to inactive
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('inactive');
+    });
+    
+    // Show selected content
+    document.getElementById(`tab-${tabId}`).style.display = 'block';
+    
+    // Make target button active
+    const activeBtn = document.querySelector(`button[onclick="showTab('${tabId}')"]`);
+    if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.classList.remove('inactive');
+    }
+
+    // Update location hash without jumping
+    if (history.pushState) {
+        history.pushState(null, null, '#' + tabId);
+    } else {
+        window.location.hash = tabId;
+    }
+}
+
+/* =========================================================
+   USE CASE DIAGRAM RENDERER
+   ========================================================= */
+function renderUseCase(id, cfg) {
+    const W = cfg.width || 1220;
+    const H = cfg.height || 770;
+    const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+    svg.style.display = 'block';
+
+    const defs = el('defs');
+    // Dashed arrow marker
+    const mDashed = el('marker', { id: `ar-extend-${id}`, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 7, markerHeight: 5, orient: 'auto' });
+    mDashed.appendChild(el('polygon', { points: '0 0, 10 4, 0 8', fill: '#94A3B8' }));
+    defs.appendChild(mDashed);
+    svg.appendChild(defs);
+
+    // Color definitions matching user's requested style
+    const containerColors = {
+        auth: {
+            bg: '#EFF6FF', bdr: '#3B82F6', title: '#1D4ED8',
+            ellBg: '#DBEAFE', ellBdr: '#2563EB', ellTxt: '#1E40AF'
+        },
+        profile: {
+            bg: '#FFF5F5', bdr: '#EF4444', title: '#DC2626',
+            ellBg: '#FEE2E2', ellBdr: '#DC2626', ellTxt: '#991B1B'
+        },
+        joborder: {
+            bg: '#F0FDFA', bdr: '#10B981', title: '#059669',
+            ellBg: '#CCFBF1', ellBdr: '#0D9488', ellTxt: '#115E59'
+        },
+        exec: {
+            bg: '#FFF7ED', bdr: '#F97316', title: '#D97706',
+            ellBg: '#FFEDD5', ellBdr: '#EA580C', ellTxt: '#7C2D12'
+        },
+        appr: {
+            bg: '#FEF9C3', bdr: '#EAB308', title: '#CA8A04',
+            ellBg: '#FEF08A', ellBdr: '#CA8A04', ellTxt: '#713F12'
+        },
+        auto: {
+            bg: '#FAF5FF', bdr: '#D946EF', title: '#9D174D',
+            ellBg: '#F3E8FF', ellBdr: '#9333EA', ellTxt: '#581C87'
+        }
+    };
+
+    // Draw Outer Boundary Box (UML DIAGRAM AREA)
+    svg.appendChild(el('rect', {
+        x: 120,
+        y: 20,
+        width: W - 140,
+        height: H - 40,
+        rx: 16,
+        fill: '#FAFAFA',
+        stroke: '#7C3AED',
+        'stroke-width': 3.5
+    }));
+
+    // Draw Outer Title "DIAGRAM UML"
+    const outerTitle = el('text', {
+        x: 120 + (W - 140) / 2,
+        y: 55,
+        'text-anchor': 'middle',
+        fill: '#1E293B',
+        'font-size': 20,
+        'font-weight': 800,
+        'font-family': 'Inter,sans-serif',
+        'letter-spacing': '1.5px'
+    });
+    outerTitle.textContent = 'DIAGRAM UML';
+    svg.appendChild(outerTitle);
+
+    // Map elements by ID
+    const ucMap = {};
+    cfg.usecases.forEach(uc => ucMap[uc.id] = uc);
+
+    const actMap = {};
+    cfg.actors.forEach(act => actMap[act.id] = act);
+
+    // 1. Draw Container Boxes (System Boundary)
+    const cg = el('g');
+    cfg.containers.forEach(c => {
+        const colors = containerColors[c.id] || { bg: '#FFFFFF', bdr: '#475569', title: '#475569' };
+        cg.appendChild(el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, rx: 12, fill: colors.bg, stroke: colors.bdr, 'stroke-width': 2 }));
+        
+        const t = el('text', { x: c.x + 14, y: c.y + 24, fill: colors.title, 'font-size': 12.5, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+        t.textContent = c.name;
+        cg.appendChild(t);
+    });
+    svg.appendChild(cg);
+
+    // 2. Draw Orthogonal Association Lines (layered before ellipses so ellipses mask them)
+    const lg = el('g');
+    cfg.links.forEach(l => {
+        const act = actMap[l.from];
+        const uc = ucMap[l.to];
+        if (act && uc) {
+            let bx = 90;
+            if (l.from === 'sh') bx = 98;
+            if (l.from === 'tl') bx = 106;
+            if (l.from === 'dh') bx = 114;
+            
+            const path = `M ${act.x} ${act.y} H ${bx} V ${uc.cy} H ${uc.cx}`;
+            lg.appendChild(el('path', { d: path, fill: 'none', stroke: act.color, 'stroke-width': 1.5, opacity: 0.8 }));
+        }
+    });
+    svg.appendChild(lg);
+
+    // 3. Draw Dashed Extend/Include Lines (with orthogonal routing for long distances)
+    const eg = el('g');
+    cfg.extends.forEach(ext => {
+        const uc1 = ucMap[ext.from];
+        const uc2 = ucMap[ext.to];
+        if (uc1 && uc2) {
+            let dPath;
+            let tx, ty;
+            
+            if (uc2.cx - uc1.cx > 200) {
+                let midY = (uc1.cy + uc2.cy) / 2;
+                if (ext.from === 'create') midY = 530;
+                if (ext.from === 'appr_dh') midY = 660;
+                
+                dPath = `M ${uc1.cx} ${uc1.cy + 20} V ${midY} H ${uc2.cx - 75} V ${uc2.cy}`;
+                tx = (uc1.cx + uc2.cx - 75) / 2;
+                ty = midY - 6;
+            } else {
+                const dx = uc2.cx - uc1.cx;
+                const dy = uc2.cy - uc1.cy;
+                const len = Math.sqrt(dx*dx + dy*dy);
+                const ux = dx / len;
+                const uy = dy / len;
+
+                const x1 = uc1.cx + ux * 75;
+                const y1 = uc1.cy + uy * 20;
+                const x2 = uc2.cx - ux * 78;
+                const y2 = uc2.cy - uy * 21;
+                
+                dPath = `M ${x1} ${y1} L ${x2} ${y2}`;
+                tx = (x1 + x2) / 2;
+                ty = (y1 + y2) / 2 - 5;
+            }
+
+            eg.appendChild(el('path', { d: dPath, fill: 'none', stroke: '#94A3B8', 'stroke-width': 1.2, 'stroke-dasharray': '5 3.5', 'marker-end': `url(#ar-extend-${id})` }));
+
+            const t = el('text', { x: tx, y: ty, 'text-anchor': 'middle', fill: '#64748B', 'font-size': 8.5, 'font-weight': 600, 'font-family': 'Inter,sans-serif', 'font-style': 'italic' });
+            t.textContent = `<<${ext.label}>>`;
+            eg.appendChild(t);
+        }
+    });
+    svg.appendChild(eg);
+
+    // 4. Draw Actors (Stick Figures)
+    const ag = el('g');
+    cfg.actors.forEach(act => {
+        const x = act.x, y = act.y, color = act.color;
+        
+        // Head
+        ag.appendChild(el('circle', { cx: x, cy: y - 25, r: 8, fill: '#FFFFFF', stroke: color, 'stroke-width': 2 }));
+        // Body
+        ag.appendChild(el('line', { x1: x, y1: y - 17, x2: x, y2: y + 8, stroke: color, 'stroke-width': 2 }));
+        // Arms
+        ag.appendChild(el('line', { x1: x - 14, y1: y - 11, x2: x + 14, y2: y - 11, stroke: color, 'stroke-width': 2 }));
+        // Legs
+        ag.appendChild(el('line', { x1: x, y1: y + 8, x2: x - 10, y2: y + 25, stroke: color, 'stroke-width': 2 }));
+        ag.appendChild(el('line', { x1: x, y1: y + 8, x2: x + 10, y2: y + 25, stroke: color, 'stroke-width': 2 }));
+
+        // Text Name
+        const t = el('text', { x: x, y: y + 38, 'text-anchor': 'middle', fill: color, 'font-size': 11, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+        t.textContent = act.name;
+        ag.appendChild(t);
+    });
+    svg.appendChild(ag);
+
+    // 5. Draw Use Case Ellipses
+    const ucg = el('g');
+    cfg.usecases.forEach(uc => {
+        const cx = uc.cx, cy = uc.cy;
+        const colors = containerColors[uc.container] || { ellBg: '#FFFFFF', ellBdr: '#475569', ellTxt: '#475569' };
+
+        // Background ellipse with solid fill to mask the association lines
+        ucg.appendChild(el('ellipse', { cx, cy, rx: 75, ry: 20, fill: colors.ellBg, stroke: colors.ellBdr, 'stroke-width': 1.5 }));
+
+        // Multi-line text
+        const lines = uc.name.split('\n');
+        const lh = 12;
+        const sy = cy - (lines.length - 1) * lh / 2;
+        lines.forEach((line, i) => {
+            const t = el('text', { x: cx, y: sy + i * lh, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: colors.ellTxt, 'font-size': 9.5, 'font-weight': 600, 'font-family': 'Inter,sans-serif' });
+            t.textContent = line;
+            ucg.appendChild(t);
+        });
+    });
+    svg.appendChild(ucg);
+
+    document.getElementById(id).appendChild(svg);
+}
+
+/* =========================================================
+   ACTIVITY DIAGRAM RENDERER
+   ========================================================= */
+function cxOf(lane)  { return PAD + lane * LW + LW / 2; }
+function cyOf(row)   { return HH + PAD + row * RH + RH / 2; }
+
+function render(id, cfg) {
+    const { lanes, nodes, edges } = cfg;
+    const subLabels = cfg.subLabels || {};
+    const maxRow = Math.max(...nodes.map(n => n.row));
+    const W = PAD * 2 + lanes.length * LW;
+    const H = HH + PAD + (maxRow + 1) * RH + PAD;
+
+    const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+    svg.style.display = 'block';
+
+    const defs = el('defs');
+    const clipR = el('clipPath', { id: `cr-${id}` });
+    clipR.appendChild(el('rect', { x: PAD, y: 0, width: lanes.length * LW, height: H, rx: 10 }));
+    defs.appendChild(clipR);
+
+    [['ar','#94A3B8'],['ar-r','#EF4444'],['ar-g','#22C55E']].forEach(([mid, fill]) => {
+        const m = el('marker', { id:`${mid}-${id}`, viewBox:'0 0 10 8', refX:10, refY:4, markerWidth:8, markerHeight:6, orient:'auto' });
+        m.appendChild(el('polygon', { points:'0 0,10 4,0 8', fill }));
+        defs.appendChild(m);
+    });
+    svg.appendChild(defs);
+
+    const cg = el('g', { 'clip-path': `url(#cr-${id})` });
+    lanes.forEach((name, i) => {
+        cg.appendChild(el('rect', { x: PAD + i * LW, y: HH, width: LW, height: H - HH, fill: THEME[name].bg }));
+    });
+
+    lanes.forEach((name, i) => {
+        cg.appendChild(el('rect', { x: PAD + i * LW, y: 0, width: LW, height: HH, fill: THEME[name].hdr }));
+        if (i > 0) cg.appendChild(el('line', { x1: PAD + i * LW, y1: 0, x2: PAD + i * LW, y2: HH, stroke: 'rgba(255,255,255,0.18)', 'stroke-width': 1 }));
+    });
+
+    const startNodes = nodes.filter(n => n.type === 'start' && n.row > 0);
+    startNodes.forEach(sn => {
+        const divY = HH + PAD + sn.row * RH - 6;
+        const x1 = PAD + 8, x2 = PAD + lanes.length * LW - 8;
+        cg.appendChild(el('line', { x1, y1: divY, x2, y2: divY, stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '6 3', opacity: 0.5 }));
+
+        const label = subLabels[sn.id] || '';
+        if (label) {
+            const lx = PAD + 14;
+            const ly = divY + 13;
+            const t = el('text', { x: lx, y: ly, fill: '#64748B', 'font-size': 10, 'font-weight': 600, 'font-family': 'Inter,sans-serif', 'font-style': 'italic' });
+            t.textContent = label;
+            cg.appendChild(t);
+        }
+    });
+
+    svg.appendChild(cg);
+
+    lanes.forEach((name, i) => {
+        const t = el('text', { x: PAD + i * LW + LW / 2, y: HH / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-size': 13, 'font-weight': 600, 'font-family': 'Inter,sans-serif' });
+        t.textContent = name;
+        svg.appendChild(t);
+    });
+
+    for (let i = 1; i < lanes.length; i++) {
+        svg.appendChild(el('line', { x1: PAD + i * LW, y1: HH, x2: PAD + i * LW, y2: H, stroke: '#CBD5E1', 'stroke-width': 1, 'stroke-dasharray': '6 4' }));
+    }
+
+    svg.appendChild(el('rect', { x: PAD, y: 0, width: lanes.length * LW, height: H, fill: 'none', stroke: '#CBD5E1', 'stroke-width': 1.2, rx: 10 }));
+
+    const nmap = {};
+    nodes.forEach(n => nmap[n.id] = n);
+
+    const eg = el('g');
+    edges.forEach(e => drawEdge(eg, e, nmap, lanes, id));
+    svg.appendChild(eg);
+
+    const ng = el('g');
+    nodes.forEach(n => drawNode(ng, n, lanes));
+    svg.appendChild(ng);
+
+    document.getElementById(id).appendChild(svg);
+}
+
+function drawNode(g, node, lanes) {
+    const x = cxOf(node.lane);
+    const y = cyOf(node.row);
+    const th = THEME[lanes[node.lane]];
+
+    if (node.type === 'start') {
+        g.appendChild(el('circle', { cx: x, cy: y, r: CR, fill: '#1E293B' }));
+        return;
+    }
+    if (node.type === 'end') {
+        g.appendChild(el('circle', { cx: x, cy: y, r: CR + 4, fill: 'none', stroke: '#1E293B', 'stroke-width': 2 }));
+        g.appendChild(el('circle', { cx: x, cy: y, r: CR - 1, fill: '#1E293B' }));
+        return;
+    }
+    if (node.type === 'decision') {
+        g.appendChild(el('polygon', {
+            points: `${x},${y - DS} ${x + DS},${y} ${x},${y + DS} ${x - DS},${y}`,
+            fill: '#FEF3C7', stroke: '#F59E0B', 'stroke-width': 1.5
+        }));
+        const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#92400E', 'font-size': 11, 'font-weight': 600, 'font-family': 'Inter,sans-serif' });
+        t.textContent = node.text || '';
+        g.appendChild(t);
+        return;
+    }
+
+    const isReject = node.type === 'reject';
+    const fill   = isReject ? '#FEE2E2' : th.node;
+    const stroke = isReject ? '#EF4444' : th.bdr;
+    const txtFl  = isReject ? '#991B1B' : th.txt;
+
+    g.appendChild(el('rect', { x: x - NW / 2, y: y - NH / 2, width: NW, height: NH, rx: NR, fill, stroke, 'stroke-width': 1.5 }));
+    addText(g, x, y, node.text, txtFl);
+}
+
+function addText(g, x, y, text, fill) {
+    if (!text) return;
+    const lines = text.split('\n');
+    const lh = 14;
+    const sy = y - (lines.length - 1) * lh / 2;
+    lines.forEach((line, i) => {
+        const t = el('text', { x, y: sy + i * lh, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill, 'font-size': FS, 'font-weight': 500, 'font-family': 'Inter,sans-serif' });
+        t.textContent = line;
+        g.appendChild(t);
+    });
+}
+
+function drawEdge(g, edge, nmap, lanes, id) {
+    const src = nmap[edge.from];
+    const tgt = nmap[edge.to];
+    if (!src || !tgt) return;
+
+    const sx = cxOf(src.lane), sy = cyOf(src.row);
+    const tx = cxOf(tgt.lane), ty = cyOf(tgt.row);
+
+    let path, marker = `url(#ar-${id})`, color = '#94A3B8', sw = 1.5;
+
+    if (edge.type === 'no') {
+        const ex = sx - DS, ey = sy;
+        const enterRight = tx + NW / 2;
+
+        if (Math.abs(sy - ty) < 2) {
+            path = `M ${ex} ${ey} L ${enterRight} ${ey}`;
+        } else {
+            path = `M ${ex} ${ey} L ${tx} ${ey} L ${tx} ${ty - NH / 2}`;
+        }
+        color = '#EF4444'; marker = `url(#ar-r-${id})`;
+
+    } else if (edge.type === 'yes') {
+        const ex = sx, ey = sy + DS;
+        const enterTop = ty - (tgt.type === 'end' ? CR + 4 : tgt.type === 'decision' ? DS : NH / 2);
+
+        if (Math.abs(sx - tx) < 2) {
+            path = `M ${ex} ${ey} L ${tx} ${enterTop}`;
+        } else {
+            const midY = (ey + enterTop) / 2;
+            path = `M ${ex} ${ey} L ${ex} ${midY} L ${tx} ${midY} L ${tx} ${enterTop}`;
+        }
+
+    } else if (edge.type === 'reject') {
+        const exitBot  = sy + (src.type === 'start' ? CR : src.type === 'decision' ? DS : NH / 2);
+        const enterTop = ty - (tgt.type === 'end' ? CR + 4 : NH / 2);
+
+        if (Math.abs(sx - tx) < 2) {
+            path = `M ${sx} ${exitBot} L ${tx} ${enterTop}`;
+        } else {
+            const midY = (exitBot + enterTop) / 2;
+            path = `M ${sx} ${exitBot} L ${sx} ${midY} L ${tx} ${midY} L ${tx} ${enterTop}`;
+        }
+        color = '#EF4444'; marker = `url(#ar-r-${id})`;
+
+    } else {
+        const exitBot  = sy + (src.type === 'start' ? CR : src.type === 'decision' ? DS : NH / 2);
+        const enterTop = ty - (tgt.type === 'end' ? CR + 4 : tgt.type === 'decision' ? DS : NH / 2);
+
+        if (Math.abs(sx - tx) < 2) {
+            path = `M ${sx} ${exitBot} L ${tx} ${enterTop}`;
+        } else {
+            const midY = (exitBot + enterTop) / 2;
+            path = `M ${sx} ${exitBot} L ${sx} ${midY} L ${tx} ${midY} L ${tx} ${enterTop}`;
+        }
+    }
+
+    g.appendChild(el('path', { d: path, fill: 'none', stroke: color, 'stroke-width': sw, 'marker-end': marker }));
+
+    if (edge.type === 'yes' || edge.type === 'no') {
+        const label = edge.type === 'yes' ? 'Ya' : 'Tidak';
+        let lx, ly;
+
+        if (edge.type === 'yes') {
+            lx = sx + 16; ly = sy + DS + 12;
+        } else {
+            lx = (sx - DS + tx + NW / 2) / 2;
+            ly = sy - 10;
+        }
+
+        const bgColor = edge.type === 'yes' ? '#DCFCE7' : '#FEE2E2';
+        const bdColor = edge.type === 'yes' ? '#86EFAC' : '#FCA5A5';
+        const txColor = edge.type === 'yes' ? '#166534' : '#DC2626';
+        const bw = edge.type === 'yes' ? 24 : 34;
+
+        g.appendChild(el('rect', { x: lx - bw / 2, y: ly - 8, width: bw, height: 16, rx: 3, fill: bgColor, stroke: bdColor, 'stroke-width': 1 }));
+        const t = el('text', { x: lx, y: ly, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: txColor, 'font-size': 9.5, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+        t.textContent = label;
+        g.appendChild(t);
+    }
+}
+
+/* =========================================================
+   SEQUENCE DIAGRAM RENDERER
+   ========================================================= */
+const CW  = 230;   // Column width
+const PH  = 44;    // Participant box height
+const PW  = 164;   // Participant box width
+
+function renderSequence(id, cfg) {
+    const { participants, steps } = cfg;
+    const pmap = {};
+    participants.forEach((p, idx) => pmap[p.id] = idx);
+
+    const stepYs = [];
+    let currentY = PAD + PH + 20;
+
+    steps.forEach((step) => {
+        if (step.divider) {
+            stepYs.push(currentY + 18);
+            currentY += 40;
+        } else {
+            stepYs.push(currentY + RH / 2);
+            currentY += RH;
+        }
+    });
+
+    const W = PAD * 2 + participants.length * CW;
+    const H = currentY + PH + PAD;
+
+    const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+    svg.style.display = 'block';
+
+    const defs = el('defs');
+    const mCall = el('marker', { id: `ar-${id}`, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 8, markerHeight: 6, orient: 'auto' });
+    mCall.appendChild(el('polygon', { points: '0 0, 10 4, 0 8', fill: '#475569' }));
+    defs.appendChild(mCall);
+
+    const mRet = el('marker', { id: `ar-ret-${id}`, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 8, markerHeight: 6, orient: 'auto' });
+    mRet.appendChild(el('polygon', { points: '0 0, 10 4, 0 8', fill: '#94A3B8' }));
+    defs.appendChild(mRet);
+
+    const mNotif = el('marker', { id: `ar-notif-${id}`, viewBox: '0 0 10 8', refX: 10, refY: 4, markerWidth: 8, markerHeight: 6, orient: 'auto' });
+    mNotif.appendChild(el('polygon', { points: '0 0, 10 4, 0 8', fill: '#D97706' }));
+    defs.appendChild(mNotif);
+
+    svg.appendChild(defs);
+
+    const getX = (pid) => PAD + pmap[pid] * CW + CW / 2;
+
+    const lg = el('g', { stroke: '#CBD5E1', 'stroke-width': 1.2, 'stroke-dasharray': '6 4' });
+    participants.forEach((p) => {
+        const cx = getX(p.id);
+        lg.appendChild(el('line', { x1: cx, y1: PAD + PH, x2: cx, y2: H - PAD - PH }));
+    });
+    svg.appendChild(lg);
+
+    const cg = el('g');
+    steps.forEach((step, idx) => {
+        const stepY = stepYs[idx];
+
+        if (step.divider) {
+            const x1 = PAD + 10, x2 = W - PAD - 10;
+            cg.appendChild(el('line', { x1, y1: stepY, x2, y2: stepY, stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '5 3', opacity: 0.5 }));
+
+            const textWidth = step.divider.length * 7 + 24;
+            const tx = PAD + 16;
+            cg.appendChild(el('rect', { x: tx, y: stepY - 10, width: textWidth, height: 20, rx: 4, fill: '#F1F5F9', stroke: '#CBD5E1', 'stroke-width': 1 }));
+            
+            const t = el('text', { x: tx + 12, y: stepY, 'dominant-baseline': 'central', fill: '#475569', 'font-size': 10, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+            t.textContent = step.divider;
+            cg.appendChild(t);
+            return;
+        }
+
+        const from = step.from;
+        const to = step.to;
+
+        if (from === to) {
+            const cx = getX(from);
+            const cy = stepY;
+            
+            const path = `M ${cx} ${cy - 12} L ${cx + 36} ${cy - 12} L ${cx + 36} ${cy + 12} L ${cx + 6} ${cy + 12}`;
+            cg.appendChild(el('path', { d: path, fill: 'none', stroke: '#475569', 'stroke-width': 1.5, 'marker-end': `url(#ar-${id})` }));
+
+            const t = el('text', { x: cx + 42, y: cy + 3, 'dominant-baseline': 'central', fill: '#475569', 'font-size': FS, 'font-weight': 500, 'font-family': 'Inter,sans-serif' });
+            t.textContent = step.msg;
+            cg.appendChild(t);
+        } else {
+            const cx1 = getX(from);
+            const cx2 = getX(to);
+            const cy = stepY;
+
+            let stroke = '#475569';
+            let dash = '';
+            let marker = `url(#ar-${id})`;
+
+            if (step.type === 'return') {
+                stroke = '#94A3B8';
+                dash = '5 3';
+                marker = `url(#ar-ret-${id})`;
+            } else if (step.type === 'async') {
+                stroke = '#D97706';
+                marker = `url(#ar-notif-${id})`;
+            }
+
+            cg.appendChild(el('line', { x1: cx1, y1: cy, x2: cx2, y2: cy, stroke, 'stroke-width': 1.5, 'stroke-dasharray': dash, 'marker-end': marker }));
+
+            const tx = (cx1 + cx2) / 2;
+            const t = el('text', { x: tx, y: cy - 7, 'text-anchor': 'middle', fill: stroke, 'font-size': FS, 'font-weight': 500, 'font-family': 'Inter,sans-serif' });
+            t.textContent = step.msg;
+            cg.appendChild(t);
+        }
+    });
+    svg.appendChild(cg);
+
+    const pg = el('g');
+    const drawBox = (p, y) => {
+        const cx = getX(p.id);
+        const th = THEME[p.role];
+
+        pg.appendChild(el('rect', { x: cx - PW / 2, y, width: PW, height: PH, rx: 6, fill: th.node, stroke: th.bdr, 'stroke-width': 1.8 }));
+        const t = el('text', { x: cx, y: y + PH / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: th.txt, 'font-size': 12, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+        t.textContent = p.name;
+        pg.appendChild(t);
+    };
+
+    participants.forEach((p) => {
+        drawBox(p, PAD);
+        drawBox(p, H - PAD - PH);
+    });
+    svg.appendChild(pg);
+
+    document.getElementById(id).appendChild(svg);
+}
+
+/* =========================================================
+   UML CLASS DIAGRAM RENDERER
+   ========================================================= */
+const internalPad = 6;
+const itemH = 16;
+
+function getConnectorPoints(boxA, boxB) {
+    const cx1 = boxA.x + boxA.w / 2;
+    const cy1 = boxA.y + boxA.h / 2;
+    const cx2 = boxB.x + boxB.w / 2;
+    const cy2 = boxB.y + boxB.h / 2;
+
+    const dx = cx2 - cx1;
+    const dy = cy2 - cy1;
+
+    let x1, y1, x2, y2;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) {
+            x1 = boxA.x + boxA.w; y1 = cy1;
+            x2 = boxB.x; y2 = cy2;
+        } else {
+            x1 = boxA.x; y1 = cy1;
+            x2 = boxB.x + boxB.w; y2 = cy2;
+        }
+    } else {
+        if (dy > 0) {
+            x1 = cx1; y1 = boxA.y + boxA.h;
+            x2 = cx2; y2 = boxB.y;
+        } else {
+            x1 = cx1; y1 = boxA.y;
+            x2 = cx2; y2 = boxB.y + boxB.h;
+        }
+    }
+    return { x1, y1, x2, y2 };
+}
+
+function renderClassDiagram(id, cfg) {
+    const { classes, relationships } = cfg;
+    const headerH = 38;
+
+    const cmap = {};
+    classes.forEach(c => {
+        const attrH = c.attributes.length > 0 ? (internalPad * 2 + c.attributes.length * itemH) : 12;
+        const methH = c.methods.length > 0 ? (internalPad * 2 + c.methods.length * itemH) : 12;
+        
+        c.h = headerH + attrH + methH;
+        c.attrH = attrH;
+        c.methH = methH;
+        cmap[c.id] = c;
+    });
+
+    const W = cfg.width || 1200;
+    const H = cfg.height || 1000;
+
+    const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+    svg.style.display = 'block';
+
+    const defs = el('defs');
+    const mAssoc = el('marker', { id: `m-assoc-${id}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' });
+    mAssoc.appendChild(el('polyline', { points: '0 1, 10 5, 0 9', fill: 'none', stroke: '#f97316', 'stroke-width': 1.6 }));
+    defs.appendChild(mAssoc);
+
+    const mInherit = el('marker', { id: `m-inherit-${id}`, viewBox: '0 0 10 10', refX: 10, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto' });
+    mInherit.appendChild(el('polygon', { points: '0 0, 10 5, 0 10', fill: '#FFFFFF', stroke: '#f97316', 'stroke-width': 1.5 }));
+    defs.appendChild(mInherit);
+
+    const mAggr = el('marker', { id: `m-aggr-${id}`, viewBox: '0 0 12 10', refX: 12, refY: 5, markerWidth: 9, markerHeight: 9, orient: 'auto' });
+    mAggr.appendChild(el('polygon', { points: '0 5, 6 1.5, 12 5, 6 8.5', fill: '#FFFFFF', stroke: '#f97316', 'stroke-width': 1.5 }));
+    defs.appendChild(mAggr);
+
+    svg.appendChild(defs);
+
+    const rg = el('g');
+    relationships.forEach(rel => {
+        const boxA = cmap[rel.from];
+        const boxB = cmap[rel.to];
+        if (!boxA || !boxB) return;
+
+        const pts = getConnectorPoints(boxA, boxB);
+        let stroke = '#f97316';
+        let dash = '';
+        let markerEnd = '';
+
+        if (rel.type === 'association') {
+            markerEnd = `url(#m-assoc-${id})`;
+        } else if (rel.type === 'dependency') {
+            markerEnd = `url(#m-assoc-${id})`;
+            dash = '5 3.5';
+        } else if (rel.type === 'inheritance') {
+            markerEnd = `url(#m-inherit-${id})`;
+        } else if (rel.type === 'aggregation') {
+            markerEnd = `url(#m-aggr-${id})`;
+        }
+
+        rg.appendChild(el('line', { x1: pts.x1, y1: pts.y1, x2: pts.x2, y2: pts.y2, stroke, 'stroke-width': 1.8, 'stroke-dasharray': dash, 'marker-end': markerEnd }));
+
+        if (rel.fromMult) {
+            const dx = pts.x2 - pts.x1;
+            const dy = pts.y2 - pts.y1;
+            const len = Math.sqrt(dx*dx + dy*dy) || 1;
+            const tx = pts.x1 + (dx / len) * 22;
+            const ty = pts.y1 + (dy / len) * 22 - 4;
+            const t = el('text', { x: tx, y: ty, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 8.5, 'font-weight': 'bold', 'font-family': 'Inter,sans-serif' });
+            t.textContent = rel.fromMult;
+            rg.appendChild(t);
+        }
+
+        if (rel.toMult) {
+            const dx = pts.x2 - pts.x1;
+            const dy = pts.y2 - pts.y1;
+            const len = Math.sqrt(dx*dx + dy*dy) || 1;
+            const tx = pts.x2 - (dx / len) * 22;
+            const ty = pts.y2 - (dy / len) * 22 - 4;
+            const t = el('text', { x: tx, y: ty, 'text-anchor': 'middle', fill: '#0f172a', 'font-size': 8.5, 'font-weight': 'bold', 'font-family': 'Inter,sans-serif' });
+            t.textContent = rel.toMult;
+            rg.appendChild(t);
+        }
+
+        if (rel.label) {
+            const tx = (pts.x1 + pts.x2) / 2;
+            const ty = (pts.y1 + pts.y2) / 2 - 8;
+            const t = el('text', { x: tx, y: ty, 'text-anchor': 'middle', fill: '#64748B', 'font-size': 9, 'font-weight': 600, 'font-family': 'Inter,sans-serif', 'font-style': 'italic' });
+            t.textContent = rel.label;
+            rg.appendChild(t);
+        }
+    });
+    svg.appendChild(rg);
+
+    const cg = el('g');
+    classes.forEach(c => {
+        const th = THEME[c.type];
+        const g = el('g');
+
+        g.appendChild(el('rect', { x: c.x, y: c.y, width: c.w, height: c.h, rx: 0, fill: th.bg, stroke: th.bdr, 'stroke-width': 2 }));
+        g.appendChild(el('path', { d: `M ${c.x+1.5} ${c.y+1.5} h ${c.w-3} v ${headerH-1.5} h ${-(c.w-3)} z`, fill: th.bg }));
+        
+        const tStereo = el('text', { x: c.x + c.w / 2, y: c.y + 13, 'text-anchor': 'middle', fill: '#64748B', 'font-size': 9, 'font-family': 'Inter,sans-serif', 'font-weight': 600 });
+        tStereo.textContent = c.type;
+        g.appendChild(tStereo);
+
+        const tName = el('text', { x: c.x + c.w / 2, y: c.y + 27, 'text-anchor': 'middle', fill: th.hdr, 'font-size': 11.5, 'font-weight': 700, 'font-family': 'Inter,sans-serif' });
+        tName.textContent = c.name;
+        g.appendChild(tName);
+
+        g.appendChild(el('line', { x1: c.x, y1: c.y + headerH, x2: c.x + c.w, y2: c.y + headerH, stroke: th.bdr, 'stroke-width': 1.5 }));
+
+        let currentY = c.y + headerH + internalPad;
+        c.attributes.forEach(attr => {
+            const t = el('text', { x: c.x + 10, y: currentY + itemH / 2, 'dominant-baseline': 'central', fill: '#334155', 'font-size': 10, 'font-family': 'Inter,sans-serif', 'font-weight': 500 });
+            t.textContent = attr;
+            g.appendChild(t);
+            currentY += itemH;
+        });
+
+        const div2Y = c.y + headerH + c.attrH;
+        g.appendChild(el('line', { x1: c.x, y1: div2Y, x2: c.x + c.w, y2: div2Y, stroke: th.bdr, 'stroke-width': 1.5 }));
+
+        currentY = div2Y + internalPad;
+        c.methods.forEach(meth => {
+            const t = el('text', { x: c.x + 10, y: currentY + itemH / 2, 'dominant-baseline': 'central', fill: '#334155', 'font-size': 10, 'font-family': 'Inter,sans-serif', 'font-weight': 500 });
+            t.textContent = meth;
+            g.appendChild(t);
+            currentY += itemH;
+        });
+
+        cg.appendChild(g);
+    });
+    svg.appendChild(cg);
+
+    document.getElementById(id).appendChild(svg);
+}
+
+function renderERD(id, cfg) {
+    const { tables, relationships } = cfg;
+    const headerH = 32;
+    const itemH = 18;
+    const tmap = {};
+
+    tables.forEach(t => {
+        t.h = headerH + t.columns.length * itemH + 6;
+        tmap[t.id] = t;
+    });
+
+    const W = cfg.width || 1300;
+    const H = cfg.height || 1100;
+
+    const svg = el('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+    svg.style.display = 'block';
+
+    const defs = el('defs');
+    const mArrow = el('marker', { id: `m-erd-arrow-${id}`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' });
+    mArrow.appendChild(el('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: '#475569' }));
+    defs.appendChild(mArrow);
+
+    const mDot = el('marker', { id: `m-erd-dot-${id}`, viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto' });
+    mDot.appendChild(el('circle', { cx: 5, cy: 5, r: 3, fill: '#475569' }));
+    defs.appendChild(mDot);
+    svg.appendChild(defs);
+
+    const rg = el('g');
+    relationships.forEach(rel => {
+        let path = rel.path;
+        if (path) {
+            rg.appendChild(el('path', { d: path, fill: 'none', stroke: '#475569', 'stroke-width': 1.5, 'marker-end': `url(#m-erd-arrow-${id})`, 'marker-start': `url(#m-erd-dot-${id})` }));
+        }
+    });
+    svg.appendChild(rg);
+
+    const tg = el('g');
+    tables.forEach(t => {
+        const g = el('g');
+        g.appendChild(el('rect', { x: t.x, y: t.y, width: t.w, height: t.h, rx: 8, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+        g.appendChild(el('path', { d: `M ${t.x+1.5} ${t.y+1.5} h ${t.w-3} v ${headerH-1.5} h ${-(t.w-3)} z`, fill: '#2563eb' }));
+        
+        const tName = el('text', { x: t.x + t.w / 2, y: t.y + headerH / 2 + 1.5, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#ffffff', 'font-size': 11.5, 'font-weight': 700, 'font-family': 'system-ui, -apple-system, sans-serif' });
+        tName.textContent = t.name;
+        g.appendChild(tName);
+
+        let currentY = t.y + headerH + 6;
+        t.columns.forEach((col, idx) => {
+            const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            g.appendChild(el('rect', { x: t.x + 1.5, y: currentY - 5, width: t.w - 3, height: itemH, fill: rowBg, opacity: 0.8 }));
+
+            const tCol = el('text', { x: t.x + 10, y: currentY + itemH / 2 - 4, 'dominant-baseline': 'central', fill: '#334155', 'font-size': 9.5, 'font-weight': col.isKey ? 600 : 500, 'font-family': 'monospace' });
+            
+            let nameTxt = col.name;
+            if (col.pk) {
+                const tspanPK = el('tspan', { fill: '#d97706' });
+                tspanPK.textContent = ' [PK]';
+                tCol.textContent = nameTxt;
+                tCol.appendChild(tspanPK);
+            } else if (col.fk) {
+                const tspanFK = el('tspan', { fill: '#0d9488' });
+                tspanFK.textContent = ' [FK]';
+                tCol.textContent = nameTxt;
+                tCol.appendChild(tspanFK);
+            } else {
+                tCol.textContent = nameTxt;
+            }
+            g.appendChild(tCol);
+
+            const tType = el('text', { x: t.x + t.w - 10, y: currentY + itemH / 2 - 4, 'text-anchor': 'end', 'dominant-baseline': 'central', fill: '#64748b', 'font-size': 9.5, 'font-family': 'monospace' });
+            tType.textContent = col.type;
+            g.appendChild(tType);
+
+            currentY += itemH;
+        });
+
+        tg.appendChild(g);
+    });
+    svg.appendChild(tg);
+
+    document.getElementById(id).appendChild(svg);
+}
+
+
+/* =========================================================
+   DIAGRAM DATA CONFIGURATIONS
+   ========================================================= */
+
+// 1. UML Use Case Config
+const useCaseConfig = {
+    width: 1800,
+    height: 900,
+    actors: [
+        { id: 'admin', name: 'Admin', x: 60, y: 220, color: '#2563EB' },
+        { id: 'sh', name: 'Section Head', x: 60, y: 460, color: '#EA580C' },
+        { id: 'tl', name: 'Team Leader', x: 60, y: 640, color: '#7C3AED' },
+        { id: 'dh', name: 'Dept Head', x: 60, y: 800, color: '#CA8A04' }
+    ],
+    containers: [
+        { id: 'auth', name: '1. Authentikasi', x: 160, y: 80, w: 180, h: 250, bg: '#EFF6FF', bdr: '#3B82F6', titleColor: '#1D4ED8' },
+        { id: 'profile', name: '2. Manajemen Profile', x: 380, y: 170, w: 180, h: 200, bg: '#FEF2F2', bdr: '#EF4444', titleColor: '#DC2626' },
+        { id: 'joborder', name: '3. Manajemen Job Order', x: 600, y: 260, w: 360, h: 290, bg: '#ECFDF5', bdr: '#10B981', titleColor: '#059669' },
+        { id: 'exec', name: '4. Pelaksanaan & Penugasan', x: 1000, y: 390, w: 190, h: 320, bg: '#FFF7ED', bdr: '#F97316', titleColor: '#D97706' },
+        { id: 'appr', name: '5. Approval & TTD', x: 1230, y: 470, w: 320, h: 210, bg: '#FEF9C3', bdr: '#EAB308', titleColor: '#CA8A04' },
+        { id: 'auto', name: '6. Proses Otomatis', x: 1590, y: 550, w: 180, h: 250, bg: '#FAF5FF', bdr: '#D946EF', titleColor: '#9D174D' }
+    ],
+    usecases: [
+        // Authentikasi
+        { id: 'login', name: 'Login Ke System', container: 'auth', cx: 250, cy: 125 },
+        { id: 'logout', name: 'Logout Dari System', container: 'auth', cx: 250, cy: 175 },
+        { id: 'forgot', name: 'Forgot Password', container: 'auth', cx: 250, cy: 225 },
+        { id: 'reset', name: 'Reset Password', container: 'auth', cx: 250, cy: 275 },
+
+        // Profile
+        { id: 'profile_up', name: 'Update Profile', container: 'profile', cx: 470, cy: 215 },
+        { id: 'pass_up', name: 'Update Password', container: 'profile', cx: 470, cy: 265 },
+        { id: 'del_acc', name: 'Hapus Akun', container: 'profile', cx: 470, cy: 315 },
+
+        // Job Order
+        { id: 'create', name: 'Buat Job Order baru', container: 'joborder', cx: 700, cy: 315 },
+        { id: 'filter', name: 'Filter & Cari JO', container: 'joborder', cx: 700, cy: 370 },
+        { id: 'detail', name: 'Lihat detail JO', container: 'joborder', cx: 700, cy: 425 },
+        { id: 'list', name: 'Lihat Daftar JO', container: 'joborder', cx: 700, cy: 480 },
+        { id: 'download_pdf', name: 'Download PDF', container: 'joborder', cx: 870, cy: 360 },
+        { id: 'preview_pdf', name: 'Preview PDF', container: 'joborder', cx: 870, cy: 440 },
+
+        // Pelaksanaan
+        { id: 'start_work', name: 'Mulai status pengerjaan', container: 'exec', cx: 1095, cy: 435 },
+        { id: 'finish_work', name: 'Selesaikan status\npekerjaan', container: 'exec', cx: 1095, cy: 490 },
+        { id: 'priority_q', name: 'Lihat antrian prioritas', container: 'exec', cx: 1095, cy: 545 },
+        { id: 'assign_tl', name: 'Tugaskan ke\nTeam Leader', container: 'exec', cx: 1095, cy: 600 },
+        { id: 'my_tasks', name: 'Lihat Tugas Saya', container: 'exec', cx: 1095, cy: 655 },
+
+        // Approval
+        { id: 'appr_sh', name: 'Approve/Reject\n(Section head)', container: 'appr', cx: 1320, cy: 525 },
+        { id: 'appr_dh', name: 'Approve/Reject\n(Department head)', container: 'appr', cx: 1320, cy: 600 },
+        { id: 'digital_sign', name: 'Tanda tangan digital', container: 'appr', cx: 1465, cy: 565 },
+
+        // Proses Otomatis
+        { id: 'calc_urgency', name: 'Hitung nilai urgensi', container: 'auto', cx: 1680, cy: 595 },
+        { id: 'calc_target', name: 'Hitung target date', container: 'auto', cx: 1680, cy: 650 },
+        { id: 'calc_score', name: 'Hitung priority score', container: 'auto', cx: 1680, cy: 705 },
+        { id: 'gen_no', name: 'Generate nomor JO', container: 'auto', cx: 1680, cy: 760 }
+    ],
+    links: [
+        // Admin
+        { from: 'admin', to: 'login' },
+        { from: 'admin', to: 'logout' },
+        { from: 'admin', to: 'forgot' },
+        { from: 'admin', to: 'reset' },
+        { from: 'admin', to: 'profile_up' },
+        { from: 'admin', to: 'pass_up' },
+        { from: 'admin', to: 'del_acc' },
+        { from: 'admin', to: 'create' },
+        { from: 'admin', to: 'filter' },
+        { from: 'admin', to: 'detail' },
+        { from: 'admin', to: 'list' },
+        { from: 'admin', to: 'priority_q' },
+
+        // Section Head
+        { from: 'sh', to: 'login' },
+        { from: 'sh', to: 'logout' },
+        { from: 'sh', to: 'forgot' },
+        { from: 'sh', to: 'reset' },
+        { from: 'sh', to: 'profile_up' },
+        { from: 'sh', to: 'pass_up' },
+        { from: 'sh', to: 'filter' },
+        { from: 'sh', to: 'detail' },
+        { from: 'sh', to: 'list' },
+        { from: 'sh', to: 'priority_q' },
+        { from: 'sh', to: 'assign_tl' },
+        { from: 'sh', to: 'appr_sh' },
+
+        // Team Leader
+        { from: 'tl', to: 'login' },
+        { from: 'tl', to: 'logout' },
+        { from: 'tl', to: 'forgot' },
+        { from: 'tl', to: 'reset' },
+        { from: 'tl', to: 'profile_up' },
+        { from: 'tl', to: 'pass_up' },
+        { from: 'tl', to: 'detail' },
+        { from: 'tl', to: 'start_work' },
+        { from: 'tl', to: 'finish_work' },
+        { from: 'tl', to: 'my_tasks' },
+
+        // Department Head
+        { from: 'dh', to: 'login' },
+        { from: 'dh', to: 'logout' },
+        { from: 'dh', to: 'forgot' },
+        { from: 'dh', to: 'reset' },
+        { from: 'dh', to: 'profile_up' },
+        { from: 'dh', to: 'pass_up' },
+        { from: 'dh', to: 'filter' },
+        { from: 'dh', to: 'detail' },
+        { from: 'dh', to: 'list' },
+        { from: 'dh', to: 'appr_dh' }
+    ],
+    extends: [
+        // Detail to PDF
+        { from: 'detail', to: 'download_pdf', label: 'extend' },
+        { from: 'detail', to: 'preview_pdf', label: 'extend' },
+
+        // Sign extends Approve
+        { from: 'appr_sh', to: 'digital_sign', label: 'extend' },
+        { from: 'appr_dh', to: 'digital_sign', label: 'extend' },
+
+        // Create extends Auto calculations
+        { from: 'create', to: 'calc_urgency', label: 'extend' },
+        { from: 'create', to: 'gen_no', label: 'extend' },
+
+        // DH Approve extends calculations
+        { from: 'appr_dh', to: 'calc_target', label: 'extend' },
+        { from: 'appr_dh', to: 'calc_score', label: 'extend' }
+    ]
+};
+
+// 2. Activity Diagrams
+const authActivityConfig = {
+    lanes: ['User', 'System', 'Database'],
+    subLabels: {
+        's2': 'Register / Pendaftaran Akun Baru',
+        's3': 'Lupa Password / Reset Password',
+        's4': 'Logout / Keluar dari Sistem'
+    },
+    nodes: [
+        /* LOGIN */
+        { id:'s',   type:'start',    lane:0, row:0 },
+        { id:'a1',  type:'action',   lane:0, row:1,  text:'Akses Halaman Login' },
+        { id:'a2',  type:'action',   lane:1, row:2,  text:'Tampilkan Form Login' },
+        { id:'a3',  type:'action',   lane:0, row:3,  text:'Input Email\n& Password' },
+        { id:'a4',  type:'action',   lane:0, row:4,  text:'Submit Form Login' },
+        { id:'a5',  type:'action',   lane:1, row:5,  text:'Validasi Kredensial\n(LoginRequest)' },
+        { id:'d1',  type:'decision', lane:1, row:6,  text:'Valid?' },
+        { id:'r1',  type:'reject',   lane:0, row:6,  text:'Tampilkan Error\n↩ Kembali Login' },
+        { id:'a6',  type:'action',   lane:2, row:7,  text:'Query User\n& Verifikasi Hash' },
+        { id:'a7',  type:'action',   lane:1, row:8,  text:'Autentikasi &\nRegenerasi Session' },
+        { id:'a8',  type:'action',   lane:1, row:9,  text:'Redirect ke Dashboard' },
+        { id:'e1',  type:'end',      lane:1, row:10 },
+
+        /* REGISTER */
+        { id:'s2',  type:'start',    lane:0, row:12 },
+        { id:'b1',  type:'action',   lane:0, row:13, text:'Akses Halaman\nRegistrasi' },
+        { id:'b2',  type:'action',   lane:1, row:14, text:'Tampilkan Form\nRegistrasi' },
+        { id:'b3',  type:'action',   lane:0, row:15, text:'Input Nama, Email\n& Password' },
+        { id:'b4',  type:'action',   lane:0, row:16, text:'Submit Form\nRegistrasi' },
+        { id:'b5',  type:'action',   lane:1, row:17, text:'Validasi Data\n(name, email, password)' },
+        { id:'d2',  type:'decision', lane:1, row:18, text:'Valid?' },
+        { id:'r2',  type:'reject',   lane:0, row:18, text:'Tampilkan Error\nValidasi' },
+        { id:'b6',  type:'action',   lane:2, row:19, text:'Create User\n(Hash Password)' },
+        { id:'b7',  type:'action',   lane:1, row:20, text:'Fire Event:\nRegistered' },
+        { id:'b8',  type:'action',   lane:1, row:21, text:'Auto Login &\nRedirect Dashboard' },
+        { id:'e2',  type:'end',      lane:1, row:22 },
+
+        /* LUPA PASSWORD */
+        { id:'s3',  type:'start',    lane:0, row:24 },
+        { id:'c1',  type:'action',   lane:0, row:25, text:'Klik "Lupa Password"\ndi Halaman Login' },
+        { id:'c2',  type:'action',   lane:1, row:26, text:'Tampilkan Form\nLupa Password' },
+        { id:'c3',  type:'action',   lane:0, row:27, text:'Input Email' },
+        { id:'c4',  type:'action',   lane:0, row:28, text:'Submit Form' },
+        { id:'c5',  type:'action',   lane:1, row:29, text:'Validasi Email' },
+        { id:'d3',  type:'decision', lane:1, row:30, text:'Terdaftar?' },
+        { id:'r3',  type:'reject',   lane:0, row:30, text:'Tampilkan Error\nEmail Tidak Ditemukan' },
+        { id:'c6',  type:'action',   lane:1, row:31, text:'Generate Reset Token' },
+        { id:'c7',  type:'action',   lane:2, row:32, text:'Simpan Token\nke Database' },
+        { id:'c8',  type:'action',   lane:1, row:33, text:'Kirim Email\nReset Password' },
+        { id:'c9',  type:'action',   lane:0, row:34, text:'Buka Link Reset\ndari Email' },
+        { id:'c10', type:'action',   lane:1, row:35, text:'Tampilkan Form\nReset Password' },
+        { id:'c11', type:'action',   lane:0, row:36, text:'Input Password Baru\n& Konfirmasi' },
+        { id:'c12', type:'action',   lane:0, row:37, text:'Submit Form\nReset Password' },
+        { id:'c13', type:'action',   lane:1, row:38, text:'Validasi Token\n& Password' },
+        { id:'d4',  type:'decision', lane:1, row:39, text:'Valid?' },
+        { id:'r4',  type:'reject',   lane:0, row:39, text:'Tampilkan Error\nToken Invalid' },
+        { id:'c14', type:'action',   lane:2, row:40, text:'Update Password\n(Hash Baru)' },
+        { id:'c15', type:'action',   lane:1, row:41, text:'Redirect ke Login\n+ Pesan Sukses' },
+        { id:'e3',  type:'end',      lane:1, row:42 },
+
+        /* LOGOUT */
+        { id:'s4',  type:'start',    lane:0, row:44 },
+        { id:'l1',  type:'action',   lane:0, row:45, text:'Klik "Logout"' },
+        { id:'l2',  type:'action',   lane:1, row:46, text:'Auth::logout()\nInvalidate Session' },
+        { id:'l3',  type:'action',   lane:1, row:47, text:'Regenerasi\nCSRF Token' },
+        { id:'l4',  type:'action',   lane:1, row:48, text:'Redirect ke\nHalaman Login' },
+        { id:'e4',  type:'end',      lane:1, row:49 },
+    ],
+    edges: [
+        /* Login */
+        { from:'s',  to:'a1' },
+        { from:'a1', to:'a2' },
+        { from:'a2', to:'a3' },
+        { from:'a3', to:'a4' },
+        { from:'a4', to:'a5' },
+        { from:'a5', to:'d1' },
+        { from:'d1', to:'r1', type:'no' },
+        { from:'d1', to:'a6', type:'yes' },
+        { from:'a6', to:'a7' },
+        { from:'a7', to:'a8' },
+        { from:'a8', to:'e1' },
+
+        /* Register */
+        { from:'s2', to:'b1' },
+        { from:'b1', to:'b2' },
+        { from:'b2', to:'b3' },
+        { from:'b3', to:'b4' },
+        { from:'b4', to:'b5' },
+        { from:'b5', to:'d2' },
+        { from:'d2', to:'r2', type:'no' },
+        { from:'d2', to:'b6', type:'yes' },
+        { from:'b6', to:'b7' },
+        { from:'b7', to:'b8' },
+        { from:'b8', to:'e2' },
+
+        /* Lupa Password */
+        { from:'s3', to:'c1' },
+        { from:'c1', to:'c2' },
+        { from:'c2', to:'c3' },
+        { from:'c3', to:'c4' },
+        { from:'c4', to:'c5' },
+        { from:'c5', to:'d3' },
+        { from:'d3', to:'r3', type:'no' },
+        { from:'d3', to:'c6', type:'yes' },
+        { from:'c6', to:'c7' },
+        { from:'c7', to:'c8' },
+        { from:'c8', to:'c9' },
+        { from:'c9', to:'c10' },
+        { from:'c10', to:'c11' },
+        { from:'c11', to:'c12' },
+        { from:'c12', to:'c13' },
+        { from:'c13', to:'d4' },
+        { from:'d4', to:'r4', type:'no' },
+        { from:'d4', to:'c14', type:'yes' },
+        { from:'c14', to:'c15' },
+        { from:'c15', to:'e3' },
+
+        /* Logout */
+        { from:'s4', to:'l1' },
+        { from:'l1', to:'l2' },
+        { from:'l2', to:'l3' },
+        { from:'l3', to:'l4' },
+        { from:'l4', to:'e4' },
+    ]
+};
+
+const profileActivityConfig = {
+    lanes: ['User', 'System', 'Database'],
+    subLabels: {
+        's2': 'Ubah Password / Mengganti Kata Sandi'
+    },
+    nodes: [
+        { id:'s',   type:'start',    lane:0, row:0 },
+        { id:'a1',  type:'action',   lane:0, row:1,  text:'Akses Halaman\nProfil Saya' },
+        { id:'a2',  type:'action',   lane:1, row:2,  text:'Load Data User\nSaat Ini' },
+        { id:'a3',  type:'action',   lane:2, row:3,  text:'Query User\nby ID' },
+        { id:'a4',  type:'action',   lane:1, row:4,  text:'Tampilkan Form\nEdit Profil & Foto' },
+
+        /* Edit Profil */
+        { id:'b1',  type:'action',   lane:0, row:6,  text:'Edit Info Profil &\nUnggah/Hapus Foto' },
+        { id:'b2',  type:'action',   lane:0, row:7,  text:'Submit Form\nUpdate Profil' },
+        { id:'b3',  type:'action',   lane:1, row:8,  text:'Validasi Input\n(ProfileUpdateRequest)' },
+        { id:'d2',  type:'decision', lane:1, row:9,  text:'Valid?' },
+        { id:'b4',  type:'reject',   lane:0, row:9,  text:'Tampilkan Error\nValidasi' },
+        { id:'b5',  type:'action',   lane:1, row:10, text:'Proses File Foto\n(Upload/Hapus)' },
+        { id:'b6',  type:'action',   lane:2, row:11, text:'Update Data User\nke Database' },
+        { id:'b7',  type:'action',   lane:1, row:12, text:'Redirect + Flash\n"profile-updated"' },
+        { id:'e1',  type:'end',      lane:1, row:13 },
+
+        /* Ubah Password */
+        { id:'s2',  type:'start',    lane:0, row:14 },
+        { id:'c1',  type:'action',   lane:0, row:15, text:'Input Password Lama\n& Password Baru' },
+        { id:'c2',  type:'action',   lane:0, row:16, text:'Submit Form\nUbah Password' },
+        { id:'c3',  type:'action',   lane:1, row:17, text:'Validasi Password\nLama & Baru' },
+        { id:'d4',  type:'decision', lane:1, row:18, text:'Valid?' },
+        { id:'c4',  type:'reject',   lane:0, row:18, text:'Tampilkan Error\nPassword Salah' },
+        { id:'c5',  type:'action',   lane:2, row:19, text:'Update Password\n(Hash Baru)' },
+        { id:'c6',  type:'action',   lane:1, row:20, text:'Redirect + Flash\n"password-updated"' },
+        { id:'e2',  type:'end',      lane:1, row:21 }
+    ],
+    edges: [
+        { from:'s',  to:'a1' },
+        { from:'a1', to:'a2' },
+        { from:'a2', to:'a3' },
+        { from:'a3', to:'a4' },
+        { from:'a4', to:'b1' },
+        { from:'b1', to:'b2' },
+        { from:'b2', to:'b3' },
+        { from:'b3', to:'d2' },
+        { from:'d2', to:'b4', type:'no' },
+        { from:'d2', to:'b5', type:'yes' },
+        { from:'b5', to:'b6' },
+        { from:'b6', to:'b7' },
+        { from:'b7', to:'e1' },
+        { from:'s2', to:'c1' },
+        { from:'c1', to:'c2' },
+        { from:'c2', to:'c3' },
+        { from:'c3', to:'d4' },
+        { from:'d4', to:'c4', type:'no' },
+        { from:'d4', to:'c5', type:'yes' },
+        { from:'c5', to:'c6' },
+        { from:'c6', to:'e2' }
+    ]
+};
+
+const createJobOrderActivityConfig = {
+    lanes: ['User', 'System', 'Database'],
+    nodes: [
+        { id:'s',   type:'start',    lane:0, row:0 },
+        { id:'a1',  type:'action',   lane:0, row:1,  text:'Akses Halaman\nBuat Job Order' },
+        { id:'a2',  type:'action',   lane:1, row:2,  text:'Generate Nomor JO\n& Load Form' },
+        { id:'a3',  type:'action',   lane:2, row:3,  text:'Query Master Data\n(Dept, Types, Purposes)' },
+        { id:'a4',  type:'action',   lane:1, row:4,  text:'Tampilkan Form\nPembuatan JO' },
+        { id:'a5',  type:'action',   lane:0, row:5,  text:'Isi Data JO\n& Upload Gambar' },
+        { id:'a6',  type:'action',   lane:0, row:6,  text:'Submit Form' },
+        { id:'a7',  type:'action',   lane:1, row:7,  text:'Validasi Data Input' },
+        { id:'d1',  type:'decision', lane:1, row:8,  text:'Valid?' },
+        { id:'a8',  type:'reject',   lane:0, row:8,  text:'Tampilkan Error\n↩ Kembali Isi Form' },
+        { id:'a9',  type:'action',   lane:1, row:9,  text:'Hitung Urgency\nLevel Otomatis' },
+        { id:'a10', type:'action',   lane:2, row:10, text:'Begin Transaction' },
+        { id:'a11', type:'action',   lane:2, row:11, text:'Simpan JO, Items\n& Sync Relasi' },
+        { id:'a12', type:'action',   lane:2, row:12, text:'Commit Transaction' },
+        { id:'a13', type:'action',   lane:1, row:13, text:'Set Status:\npending_origin_SH' },
+        { id:'e',   type:'end',      lane:1, row:14 },
+    ],
+    edges: [
+        { from:'s',   to:'a1' },
+        { from:'a1',  to:'a2' },
+        { from:'a2',  to:'a3' },
+        { from:'a3',  to:'a4' },
+        { from:'a4',  to:'a5' },
+        { from:'a5',  to:'a6' },
+        { from:'a6',  to:'a7' },
+        { from:'a7',  to:'d1' },
+        { from:'d1',  to:'a8',  type:'no' },
+        { from:'d1',  to:'a9',  type:'yes' },
+        { from:'a9',  to:'a10' },
+        { from:'a10', to:'a11' },
+        { from:'a11', to:'a12' },
+        { from:'a12', to:'a13' },
+        { from:'a13', to:'e' },
+    ]
+};
+
+const approvalActivityConfig = {
+    lanes: ['User', 'System', 'Database', 'Notifikasi', 'Approver'],
+    nodes: [
+        { id:'s',   type:'start',    lane:1, row:0 },
+        { id:'a1',  type:'action',   lane:1, row:1,  text:'JO Baru Dibuat\n(pending_origin_SH)' },
+        { id:'a2',  type:'action',   lane:3, row:2,  text:'Tampil di Dashboard\nSection Head Pemesan' },
+        { id:'a3',  type:'action',   lane:4, row:3,  text:'SH Pemesan\nReview & TTD Digital' },
+        { id:'d1',  type:'decision', lane:4, row:4,  text:'Approve?' },
+        { id:'r1',  type:'reject',   lane:0, row:4,  text:'Status: Rejected ❌' },
+        { id:'e1',  type:'end',      lane:0, row:5 },
+        { id:'a4',  type:'action',   lane:2, row:5,  text:'Simpan TTD\norigin_section_head' },
+        { id:'a5',  type:'action',   lane:1, row:6,  text:'Update Status:\npending_origin_DH' },
+        { id:'a6',  type:'action',   lane:3, row:7,  text:'Tampil di Dashboard\nDept Head Pemesan' },
+        { id:'a7',  type:'action',   lane:4, row:8,  text:'DH Pemesan\nReview & TTD Digital' },
+        { id:'d2',  type:'decision', lane:4, row:9,  text:'Approve?' },
+        { id:'r2',  type:'reject',   lane:0, row:9,  text:'Status: Rejected ❌' },
+        { id:'e2',  type:'end',      lane:0, row:10 },
+        { id:'a8',  type:'action',   lane:2, row:10, text:'Simpan TTD\norigin_dept_head' },
+        { id:'a9',  type:'action',   lane:1, row:11, text:'Hitung Target Date\n& Priority Score' },
+        { id:'a10', type:'action',   lane:2, row:12, text:'Simpan Target Date\n& Update Status' },
+        { id:'a11', type:'action',   lane:1, row:13, text:'Status: in_queue 📋\nMasuk Antrian Pelaksana' },
+        { id:'e3',  type:'end',      lane:1, row:14 },
+    ],
+    edges: [
+        { from:'s',  to:'a1' },
+        { from:'a1', to:'a2' },
+        { from:'a2', to:'a3' },
+        { from:'a3', to:'d1' },
+        { from:'d1', to:'r1', type:'no' },
+        { from:'r1', to:'e1', type:'reject' },
+        { from:'d1', to:'a4', type:'yes' },
+        { from:'a4', to:'a5' },
+        { from:'a5', to:'a6' },
+        { from:'a6', to:'a7' },
+        { from:'a7', to:'d2' },
+        { from:'d2', to:'r2', type:'no' },
+        { from:'r2', to:'e2', type:'reject' },
+        { from:'d2', to:'a8', type:'yes' },
+        { from:'a8', to:'a9' },
+        { from:'a9', to:'a10' },
+        { from:'a10', to:'a11' },
+        { from:'a11', to:'e3' },
+    ]
+};
+
+const executionActivityConfig = {
+    lanes: ['SH Pelaksana', 'Team Leader', 'System', 'Database', 'DH Pelaksana'],
+    nodes: [
+        { id:'s',   type:'start',    lane:2, row:0 },
+        { id:'a1',  type:'action',   lane:2, row:1,  text:'Status: in_queue\n(Tampil di menu Terbuka)' },
+        { id:'a2',  type:'action',   lane:0, row:2,  text:'Review & Terima JO\n(SH Pelaksana)' },
+        { id:'a3',  type:'action',   lane:0, row:3,  text:'Tugaskan ke Team Leader\n(Assign TL)' },
+        { id:'a4',  type:'action',   lane:2, row:4,  text:'Simpan Penugasan &\nSet Status: assigned' },
+        { id:'a5',  type:'action',   lane:1, row:5,  text:'Team Leader Akses\nMenu Tugas Saya' },
+        { id:'a6',  type:'action',   lane:1, row:6,  text:'Klik "Mulai Kerjakan"' },
+        { id:'a7',  type:'action',   lane:2, row:7,  text:'Update: in_progress\n+ Catat Waktu Mulai' },
+        { id:'a8',  type:'action',   lane:1, row:8,  text:'Proses Pekerjaan &\nKlik "Tandai Selesai"' },
+        { id:'a9',  type:'action',   lane:2, row:9,  text:'Update Status:\npending_destination_SH' },
+        { id:'a10', type:'action',   lane:0, row:10, text:'SH Pelaksana\nReview & TTD Digital' },
+        { id:'d1',  type:'decision', lane:0, row:11, text:'Approve?' },
+        { id:'r1',  type:'reject',   lane:2, row:11, text:'Status: Rejected ❌' },
+        { id:'e1',  type:'end',      lane:2, row:12 },
+        { id:'a11', type:'action',   lane:3, row:12, text:'Simpan TTD SH\n& Set: pending_dest_DH' },
+        { id:'a12', type:'action',   lane:4, row:13, text:'DH Pelaksana\nReview & TTD Digital' },
+        { id:'d2',  type:'decision', lane:4, row:14, text:'Approve?' },
+        { id:'r2',  type:'reject',   lane:2, row:14, text:'Status: Rejected ❌' },
+        { id:'e2',  type:'end',      lane:2, row:15 },
+        { id:'a13', type:'action',   lane:3, row:15, text:'Simpan TTD DH\n& Hitung Metrik' },
+        { id:'a14', type:'action',   lane:2, row:16, text:'Update: completed\n+ Catat Waktu Selesai' },
+        { id:'e3',  type:'end',      lane:2, row:17 }
+    ],
+    edges: [
+        { from:'s',   to:'a1' },
+        { from:'a1',  to:'a2' },
+        { from:'a2',  to:'a3' },
+        { from:'a3',  to:'a4' },
+        { from:'a4',  to:'a5' },
+        { from:'a5',  to:'a6' },
+        { from:'a6',  to:'a7' },
+        { from:'a7',  to:'a8' },
+        { from:'a8',  to:'a9' },
+        { from:'a9',  to:'a10' },
+        { from:'a10', to:'d1' },
+        { from:'d1',  to:'r1', type:'no' },
+        { from:'r1',  to:'e1', type:'reject' },
+        { from:'d1',  to:'a11', type:'yes' },
+        { from:'a11', to:'a12' },
+        { from:'a12', to:'d2' },
+        { from:'d2',  to:'r2', type:'no' },
+        { from:'r2',  to:'e2', type:'reject' },
+        { from:'d2',  to:'a13', type:'yes' },
+        { from:'a13', to:'a14' },
+        { from:'a14', to:'e3' }
+    ]
+};
+
+// 3. Sequence Diagrams
+const authSequenceConfig = {
+    participants: [
+        { id: 'user', name: 'User / Pengguna', role: 'User' },
+        { id: 'sys',  name: 'System (Laravel)', role: 'System' },
+        { id: 'db',   name: 'Database (MySQL)', role: 'Database' },
+        { id: 'mail', name: 'Mail / Notifikasi', role: 'Notifikasi' }
+    ],
+    steps: [
+        { divider: 'LOGIN FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Akses Halaman Login' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Login', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Input Email & Password & Submit' },
+        { from: 'sys',  to: 'sys',  msg: 'Validasi Kredensial (LoginRequest)' },
+        { from: 'sys',  to: 'db',   msg: 'Query User & Verifikasi Hash' },
+        { from: 'db',   to: 'sys',  msg: 'Data User Valid', type: 'return' },
+        { from: 'sys',  to: 'sys',  msg: 'Autentikasi & Regenerasi Session' },
+        { from: 'sys',  to: 'user',  msg: 'Redirect ke Dashboard', type: 'return' },
+
+        { divider: 'REGISTER FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Akses Halaman Registrasi' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Registrasi', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Input Nama, Email, Password & Submit' },
+        { from: 'sys',  to: 'sys',  msg: 'Validasi Request Registrasi' },
+        { from: 'sys',  to: 'db',   msg: 'Create User & Hash Password' },
+        { from: 'db',   to: 'sys',  msg: 'Sukses Simpan', type: 'return' },
+        { from: 'sys',  to: 'sys',  msg: 'Trigger Event "Registered"' },
+        { from: 'sys',  to: 'user',  msg: 'Auto Login & Redirect Dashboard', type: 'return' },
+
+        { divider: 'LUPA PASSWORD FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Klik "Lupa Password"' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Lupa Password', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Input Email & Submit' },
+        { from: 'sys',  to: 'db',   msg: 'Cek Email Terdaftar' },
+        { from: 'db',   to: 'sys',  msg: 'Email Ditemukan', type: 'return' },
+        { from: 'sys',  to: 'sys',  msg: 'Generate Token Reset Password' },
+        { from: 'sys',  to: 'db',   msg: 'Simpan Token Reset' },
+        { from: 'db',   to: 'sys',  msg: 'Token Tersimpan', type: 'return' },
+        { from: 'sys',  to: 'mail', msg: 'Kirim Email Link Reset' },
+        { from: 'mail', to: 'user',  msg: 'Terima Email Link Reset', type: 'async' },
+        { from: 'user', to: 'sys',  msg: 'Buka Link Reset dari Email' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Reset Password', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Input Password Baru & Submit' },
+        { from: 'sys',  to: 'db',   msg: 'Validasi Token & Update Password' },
+        { from: 'db',   to: 'sys',  msg: 'Sukses Simpan Password', type: 'return' },
+        { from: 'sys',  to: 'user',  msg: 'Redirect ke Login + Pesan Sukses', type: 'return' },
+
+        { divider: 'LOGOUT FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Klik "Logout"' },
+        { from: 'sys',  to: 'sys',  msg: 'Auth::logout() & Invalidate Session' },
+        { from: 'sys',  to: 'sys',  msg: 'Regenerasi CSRF Token' },
+        { from: 'sys',  to: 'user',  msg: 'Redirect ke Halaman Login', type: 'return' }
+    ]
+};
+
+const profileSequenceConfig = {
+    participants: [
+        { id: 'user', name: 'User / Pengguna', role: 'User' },
+        { id: 'sys',  name: 'System (Laravel)', role: 'System' },
+        { id: 'storage', name: 'Laravel Storage', role: 'Notifikasi' },
+        { id: 'db',   name: 'Database (MySQL)', role: 'Database' }
+    ],
+    steps: [
+        { divider: 'EDIT PROFIL & FOTO FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Akses Halaman Profil' },
+        { from: 'sys',  to: 'db',   msg: 'Query Data User by ID' },
+        { from: 'db',   to: 'sys',  msg: 'Data User Terload', type: 'return' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Edit Profil & Foto', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Unggah Foto Baru & Klik Simpan' },
+        { from: 'sys',  to: 'sys',  msg: 'Validasi Request Update' },
+        { from: 'sys',  to: 'storage', msg: 'Simpan file foto & Hapus foto lama' },
+        { from: 'storage', to: 'sys',  msg: 'Kembalikan Path Foto Baru', type: 'return' },
+        { from: 'sys',  to: 'db',   msg: 'Update users (name, email, profile_picture)' },
+        { from: 'db',   to: 'sys',  msg: 'Sukses Update', type: 'return' },
+        { from: 'sys',  to: 'user',  msg: 'Redirect + Flash "profile-updated"', type: 'return' },
+
+        { divider: 'UBAH PASSWORD FLOW' },
+        { from: 'user', to: 'sys',  msg: 'Input Password Lama & Baru & Submit' },
+        { from: 'sys',  to: 'sys',  msg: 'Validasi Password Lama & Baru' },
+        { from: 'sys',  to: 'db',   msg: 'Update Password (Hash Baru)' },
+        { from: 'db',   to: 'sys',  msg: 'Sukses Simpan', type: 'return' },
+        { from: 'sys',  to: 'user',  msg: 'Redirect + Flash "password-updated"', type: 'return' }
+    ]
+};
+
+const createJobOrderSequenceConfig = {
+    participants: [
+        { id: 'user', name: 'Admin Pemesan', role: 'User' },
+        { id: 'sys',  name: 'System (Laravel)', role: 'System' },
+        { id: 'db',   name: 'Database (MySQL)', role: 'Database' }
+    ],
+    steps: [
+        { from: 'user', to: 'sys',  msg: 'Akses Halaman Buat JO' },
+        { from: 'sys',  to: 'db',   msg: 'Query Master Data (Dept, Types, Purposes)' },
+        { from: 'db',   to: 'sys',  msg: 'Master Data Terload', type: 'return' },
+        { from: 'sys',  to: 'sys',  msg: 'Generate Nomor JO Otomatis' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Form Pembuatan JO', type: 'return' },
+        { from: 'user', to: 'sys',  msg: 'Isi Data JO + Upload Gambar & Submit' },
+        { from: 'sys',  to: 'sys',  msg: 'Validasi Data Input' },
+        { from: 'sys',  to: 'sys',  msg: 'Hitung Urgency Level Otomatis' },
+        { from: 'sys',  to: 'db',   msg: 'Simpan JO & Items (Begin Transaction)' },
+        { from: 'db',   to: 'sys',  msg: 'Sukses Commit Transaction', type: 'return' },
+        { from: 'sys',  to: 'sys',  msg: 'Set Status: pending_origin_SH' },
+        { from: 'sys',  to: 'user',  msg: 'Tampilkan Sukses & Redirect', type: 'return' }
+    ]
+};
+
+const approvalSequenceConfig = {
+    participants: [
+        { id: 'sys',   name: 'System (Laravel)', role: 'System' },
+        { id: 'db',    name: 'Database (MySQL)', role: 'Database' },
+        { id: 'notif', name: 'Dashboard Log', role: 'Notifikasi' },
+        { id: 'appr',  name: 'Section & Dept Head', role: 'Approver' }
+    ],
+    steps: [
+        { from: 'sys',  to: 'notif', msg: 'Tampilkan JO Baru di Dashboard SH Pemesan', type: 'async' },
+        { from: 'appr', to: 'sys',   msg: 'SH Pemesan Review & Input TTD Digital' },
+        { from: 'sys',  to: 'db',    msg: 'Simpan TTD SH & Update status: pending_origin_DH' },
+        { from: 'db',   to: 'sys',   msg: 'Sukses Simpan', type: 'return' },
+        { from: 'sys',  to: 'notif', msg: 'Tampilkan JO di Dashboard DH Pemesan', type: 'async' },
+        { from: 'appr', to: 'sys',   msg: 'DH Pemesan Review & Input TTD Digital' },
+        { from: 'sys',  to: 'db',    msg: 'Simpan TTD DH' },
+        { from: 'db',   to: 'sys',   msg: 'Sukses Simpan', type: 'return' },
+        { from: 'sys',  to: 'sys',   msg: 'Hitung Target Date & Priority Score' },
+        { from: 'sys',  to: 'db',    msg: 'Simpan Target Date & Update status: in_queue' },
+        { from: 'db',   to: 'sys',   msg: 'Sukses Update', type: 'return' },
+        { from: 'sys',  to: 'notif', msg: 'Masuk Antrian Pelaksana (in_queue)', type: 'async' }
+    ]
+};
+
+const executionSequenceConfig = {
+    participants: [
+        { id: 'sh',    name: 'SH Pelaksana', role: 'SH Pelaksana' },
+        { id: 'tl',    name: 'Team Leader', role: 'Team Leader' },
+        { id: 'sys',   name: 'System (Laravel)', role: 'System' },
+        { id: 'db',    name: 'Database (MySQL)', role: 'Database' },
+        { id: 'dh',    name: 'DH Pelaksana', role: 'DH Pelaksana' }
+    ],
+    steps: [
+        { from: 'sys', to: 'sys',  msg: 'Urutkan Antrian (Priority Scheduling)' },
+        { from: 'sh',  to: 'sys',  msg: 'Terima JO & Tugaskan ke Team Leader' },
+        { from: 'sys', to: 'db',   msg: 'Simpan Penugasan & Set Status: assigned' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Simpan Penugasan', type: 'return' },
+        { from: 'tl',  to: 'sys',  msg: 'Akses Daftar Tugas di Tugas Saya' },
+        { from: 'sys', to: 'tl',   msg: 'Tampilkan Daftar Tugas', type: 'return' },
+        { from: 'tl',  to: 'sys',  msg: 'Klik "Mulai Kerjakan"' },
+        { from: 'sys', to: 'db',   msg: 'Update: in_progress & Catat Waktu Mulai' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Update', type: 'return' },
+        { from: 'tl',  to: 'sys',  msg: 'Selesaikan Pekerjaan & Klik "Tandai Selesai"' },
+        { from: 'sys', to: 'db',   msg: 'Update status: pending_destination_section_head' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Update', type: 'return' },
+        { from: 'sh',  to: 'sys',  msg: 'Review Pekerjaan & Gambar TTD Digital' },
+        { from: 'sys', to: 'db',   msg: 'Simpan TTD SH & Set: pending_destination_dept_head' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Simpan', type: 'return' },
+        { from: 'dh',  to: 'sys',  msg: 'Review Pekerjaan Final & Gambar TTD Digital' },
+        { from: 'sys', to: 'db',   msg: 'Simpan TTD DH & Hitung Metrik (BT, TAT, WT)' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Simpan', type: 'return' },
+        { from: 'sys', to: 'db',   msg: 'Update status: completed & Catat Waktu Selesai' },
+        { from: 'db',  to: 'sys',  msg: 'Sukses Simpan', type: 'return' }
+    ]
+};
+
+// 4. Class Diagram Config
+const classDiagramConfig = {
+    width: 1250,
+    height: 1000,
+    classes: [
+        {
+            id: 'AuthSessionCtrl',
+            name: 'AuthenticatedSessionController',
+            type: 'Controller',
+            x: 40, y: 80, w: 260,
+            attributes: [],
+            methods: [
+                '+ store(req: LoginRequest): Redirect',
+                '+ destroy(req: Request): Redirect'
+            ]
+        },
+        {
+            id: 'ProfileCtrl',
+            name: 'ProfileController',
+            type: 'Controller',
+            x: 40, y: 200, w: 260,
+            attributes: [],
+            methods: [
+                '+ edit(req: Request): View',
+                '+ update(req: ProfileUpdateRequest): Redirect'
+            ]
+        },
+        {
+            id: 'RegisterUserCtrl',
+            name: 'RegisteredUserController',
+            type: 'Controller',
+            x: 40, y: 320, w: 260,
+            attributes: [],
+            methods: [
+                '+ create(): View',
+                '+ store(req: Request): Redirect'
+            ]
+        },
+        {
+            id: 'JobOrderCtrl',
+            name: 'JobOrderController',
+            type: 'Controller',
+            x: 40, y: 440, w: 260,
+            attributes: [],
+            methods: [
+                '+ indexTerbuka(req: Request): View',
+                '+ indexDiproses(req: Request): View',
+                '+ indexPending(req: Request): View',
+                '+ indexSelesai(req: Request): View',
+                '+ indexDitolak(req: Request): View',
+                '+ myTasks(req: Request): View',
+                '+ create(): View',
+                '+ store(req: StoreJobOrderRequest): Redirect',
+                '+ show(id: int): View',
+                '+ acceptJobOrder(id: int, req: Request): Redirect',
+                '+ assignTeamLeader(id: int, req: Request): Redirect',
+                '+ approve(id: int, req: Request): Redirect'
+            ]
+        },
+        {
+            id: 'LoginRequest',
+            name: 'LoginRequest',
+            type: 'Request',
+            x: 340, y: 80, w: 220,
+            attributes: [
+                '+ email: string',
+                '+ password: string'
+            ],
+            methods: [
+                '+ rules(): array'
+            ]
+        },
+        {
+            id: 'ProfileUpdateReq',
+            name: 'ProfileUpdateRequest',
+            type: 'Request',
+            x: 340, y: 200, w: 220,
+            attributes: [
+                '+ name: string',
+                '+ email: string',
+                '+ profile_picture: string'
+            ],
+            methods: [
+                '+ rules(): array'
+            ]
+        },
+        {
+            id: 'StoreJobOrderReq',
+            name: 'StoreJobOrderRequest',
+            type: 'Request',
+            x: 340, y: 440, w: 220,
+            attributes: [
+                '+ destination_dept_id: int',
+                '+ job_description: string',
+                '+ job_types: array',
+                '+ purposes: array',
+                '+ items: array'
+            ],
+            methods: [
+                '+ rules(): array'
+            ]
+        },
+        {
+            id: 'User',
+            name: 'User',
+            type: 'Model',
+            x: 660, y: 80, w: 240,
+            attributes: [
+                '+ id: int',
+                '+ name: string',
+                '+ nip: string',
+                '+ email: string',
+                '+ role: string',
+                '+ department_id: int',
+                '+ profile_picture: string'
+            ],
+            methods: [
+                '+ department(): BelongsTo',
+                '+ createdJobOrders(): HasMany',
+                '+ signatures(): HasMany',
+                '+ assignedJobOrders(): HasMany',
+                '+ isAdmin(): bool',
+                '+ isTeamLeader(): bool',
+                '+ pendingJobOrdersCount(): int'
+            ]
+        },
+        {
+            id: 'Department',
+            name: 'Department',
+            type: 'Model',
+            x: 980, y: 80, w: 220,
+            attributes: [
+                '+ id: int',
+                '+ name: string',
+                '+ code: string'
+            ],
+            methods: [
+                '+ users(): HasMany',
+                '+ jobOrders(): HasMany'
+            ]
+        },
+        {
+            id: 'JobOrder',
+            name: 'JobOrder',
+            type: 'Model',
+            x: 660, y: 440, w: 240,
+            attributes: [
+                '+ id: int',
+                '+ job_number: string',
+                '+ origin_department_id: int',
+                '+ destination_department_id: int',
+                '+ created_by: int',
+                '+ assigned_to_user_id: int',
+                '+ status: string',
+                '+ urgency_level: int',
+                '+ target_date: date',
+                '+ priority_score: int'
+            ],
+            methods: [
+                '+ originDepartment(): BelongsTo',
+                '+ destinationDepartment(): BelongsTo',
+                '+ creator(): BelongsTo',
+                '+ items(): HasMany',
+                '+ signatures(): HasMany',
+                '+ determineUrgencyLevel(): int',
+                '+ calculatePriorityScore(): int',
+                '+ calculateTargetDate(): Carbon',
+                '+ scopePriorityQueue(): Builder',
+                '+ scopePendingAction(): Builder'
+            ]
+        },
+        {
+            id: 'JobOrderItem',
+            name: 'JobOrderItem',
+            type: 'Model',
+            x: 980, y: 440, w: 220,
+            attributes: [
+                '+ id: int',
+                '+ job_order_id: int',
+                '+ item_name: string',
+                '+ quantity: double'
+            ],
+            methods: [
+                '+ jobOrder(): BelongsTo'
+            ]
+        },
+        {
+            id: 'JobOrderSignature',
+            name: 'JobOrderSignature',
+            type: 'Model',
+            x: 980, y: 620, w: 220,
+            attributes: [
+                '+ id: int',
+                '+ job_order_id: int',
+                '+ user_id: int',
+                '+ signer_role: string',
+                '+ action: string'
+            ],
+            methods: [
+                '+ jobOrder(): BelongsTo',
+                '+ user(): BelongsTo'
+            ]
+        },
+        {
+            id: 'JobType',
+            name: 'JobType',
+            type: 'Model',
+            x: 660, y: 840, w: 220,
+            attributes: [
+                '+ id: int',
+                '+ name: string'
+            ],
+            methods: [
+                '+ jobOrders(): HasMany'
+            ]
+        },
+        {
+            id: 'JobPurpose',
+            name: 'JobPurpose',
+            type: 'Model',
+            x: 980, y: 840, w: 220,
+            attributes: [
+                '+ id: int',
+                '+ name: string'
+            ],
+            methods: [
+                '+ jobOrders(): HasMany'
+            ]
+        }
+    ],
+    relationships: [
+        { from: 'AuthSessionCtrl', to: 'LoginRequest', type: 'dependency' },
+        { from: 'ProfileCtrl', to: 'ProfileUpdateReq', type: 'dependency' },
+        { from: 'JobOrderCtrl', to: 'StoreJobOrderReq', type: 'dependency' },
+        { from: 'RegisterUserCtrl', to: 'User', type: 'association' },
+        { from: 'ProfileCtrl', to: 'User', type: 'association' },
+        { from: 'JobOrderCtrl', to: 'JobOrder', type: 'association' },
+        { from: 'User', to: 'Department', type: 'aggregation', label: 'belongs to', fromMult: '*', toMult: '1' },
+        { from: 'JobOrder', to: 'User', type: 'association', label: 'created by', fromMult: '*', toMult: '1' },
+        { from: 'JobOrder', to: 'User', type: 'association', label: 'assigned to TL', fromMult: '*', toMult: '0..1' },
+        { from: 'JobOrder', to: 'Department', type: 'association', label: 'belongs to dept', fromMult: '*', toMult: '1' },
+        { from: 'JobOrderItem', to: 'JobOrder', type: 'aggregation', label: 'part of', fromMult: '*', toMult: '1' },
+        { from: 'JobOrderSignature', to: 'JobOrder', type: 'aggregation', label: 'belongs to JO', fromMult: '*', toMult: '1' },
+        { from: 'JobOrderSignature', to: 'User', type: 'association', label: 'signed by', fromMult: '*', toMult: '1' },
+        { from: 'JobOrder', to: 'JobType', type: 'association', label: 'has type', fromMult: '*', toMult: '1' },
+        { from: 'JobOrder', to: 'JobPurpose', type: 'association', label: 'has purpose', fromMult: '*', toMult: '1' }
+    ]
+};
+
+const erdConfig = {
+    width: 1300,
+    height: 1100,
+    tables: [
+        {
+            id: 'departments', name: 'departments', x: 520, y: 50, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'code', type: 'varchar' },
+                { name: 'name', type: 'varchar' },
+                { name: 'description', type: 'text' },
+                { name: 'is_active', type: 'tinyint' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'users', name: 'users', x: 520, y: 240, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'name', type: 'varchar' },
+                { name: 'nip', type: 'varchar' },
+                { name: 'email', type: 'varchar' },
+                { name: 'email_verified_at', type: 'timestamp' },
+                { name: 'password', type: 'varchar' },
+                { name: 'role', type: 'enum' },
+                { name: 'department_id', type: 'bigint', fk: true },
+                { name: 'profile_picture', type: 'varchar' },
+                { name: 'remember_token', type: 'varchar' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_orders', name: 'job_orders', x: 520, y: 530, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'job_number', type: 'varchar' },
+                { name: 'origin_dept_id', type: 'bigint', fk: true },
+                { name: 'dest_dept_id', type: 'bigint', fk: true },
+                { name: 'created_by', type: 'bigint', fk: true },
+                { name: 'assigned_to_id', type: 'bigint', fk: true },
+                { name: 'status', type: 'varchar' },
+                { name: 'urgency_level', type: 'int' },
+                { name: 'target_date', type: 'date' },
+                { name: 'priority_score', type: 'int' },
+                { name: 'started_proc_at', type: 'datetime' },
+                { name: 'completed_at', type: 'datetime' },
+                { name: 'detail_urgency', type: 'varchar' },
+                { name: 'image_path', type: 'varchar' },
+                { name: 'note_sh_pemesan', type: 'text' },
+                { name: 'note_dh_pemesan', type: 'text' },
+                { name: 'note_sh_pelaksana', type: 'text' },
+                { name: 'note_dh_pelaksana', type: 'text' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_order_items', name: 'job_order_items', x: 120, y: 530, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'job_order_id', type: 'bigint', fk: true },
+                { name: 'item_name', type: 'varchar' },
+                { name: 'quantity', type: 'double' },
+                { name: 'unit', type: 'varchar' },
+                { name: 'description', type: 'text' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_type_jo', name: 'job_type_jo', x: 120, y: 760, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'job_order_id', type: 'bigint', fk: true },
+                { name: 'job_type_id', type: 'bigint', fk: true },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_types', name: 'job_types', x: 120, y: 920, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'name', type: 'varchar' },
+                { name: 'code', type: 'varchar' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_order_signatures', name: 'job_order_signatures', x: 920, y: 460, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'job_order_id', type: 'bigint', fk: true },
+                { name: 'user_id', type: 'bigint', fk: true },
+                { name: 'signer_role', type: 'varchar' },
+                { name: 'action', type: 'varchar' },
+                { name: 'signed_at', type: 'datetime' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'jo_purpose_jo', name: 'jo_purpose_jo', x: 920, y: 760, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'job_order_id', type: 'bigint', fk: true },
+                { name: 'job_purpose_id', type: 'bigint', fk: true },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        },
+        {
+            id: 'job_purposes', name: 'job_purposes', x: 920, y: 920, w: 260,
+            columns: [
+                { name: 'id', type: 'bigint', pk: true },
+                { name: 'name', type: 'varchar' },
+                { name: 'code', type: 'varchar' },
+                { name: 'created_at', type: 'timestamp' },
+                { name: 'updated_at', type: 'timestamp' }
+            ]
+        }
+    ],
+    relationships: [
+        { from: 'users', to: 'departments', path: 'M 650 240 V 182' },
+        { from: 'job_orders', to: 'users', path: 'M 630 530 V 502' },
+        { from: 'job_orders', to: 'users', path: 'M 520 590 H 470 V 380 H 520' },
+        { from: 'job_orders', to: 'departments', path: 'M 520 610 H 450 V 130 H 520' },
+        { from: 'job_orders', to: 'departments', path: 'M 520 630 H 430 V 100 H 520' },
+        { from: 'job_order_items', to: 'job_orders', path: 'M 380 600 H 520' },
+        { from: 'job_type_jo', to: 'job_orders', path: 'M 380 800 H 470 V 710 H 520' },
+        { from: 'job_type_jo', to: 'job_types', path: 'M 250 872 V 920' },
+        { from: 'job_order_signatures', to: 'job_orders', path: 'M 920 540 H 780' },
+        { from: 'job_order_signatures', to: 'users', path: 'M 920 510 H 830 V 320 H 780' },
+        { from: 'jo_purpose_jo', to: 'job_orders', path: 'M 920 800 H 810 V 710 H 780' },
+        { from: 'jo_purpose_jo', to: 'job_purposes', path: 'M 1050 862 V 920' }
+    ]
+};
+
+// Initial triggers
+window.onload = function() {
+    // Render Use Case
+    renderUseCase('u_diagram', useCaseConfig);
+
+    // Render Activity Diagrams
+    render('d_auth', authActivityConfig);
+    render('d_profile', profileActivityConfig);
+    render('d1', createJobOrderActivityConfig);
+    render('d2', approvalActivityConfig);
+    render('d3', executionActivityConfig);
+
+    // Render Sequence Diagrams
+    renderSequence('s_auth', authSequenceConfig);
+    renderSequence('s_profile', profileSequenceConfig);
+    renderSequence('s1', createJobOrderSequenceConfig);
+    renderSequence('s2', approvalSequenceConfig);
+    renderSequence('s3', executionSequenceConfig);
+
+    // Render Class Diagram
+    renderClassDiagram('c_diagram', classDiagramConfig);
+
+    // Render ERD Diagram
+    renderERD('erd_diagram', erdConfig);
+
+    // Show default tab based on URL hash if present
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['usecase', 'activity', 'sequence', 'class', 'erd'].includes(hash)) {
+        showTab(hash);
+    } else {
+        showTab('usecase');
+    }
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* ═══════════════════════════════════════════
+   Executive Precision — Design System
+   Font: Hanken Grotesk
+   ═══════════════════════════════════════════ */
+
+@layer base {
+  body {
+    @apply text-on-surface;
+    background: #f8f9ff;
+  }
+}
+
+@layer components {
+
+  /* ── Sidebar ───────────────────────────── */
+  .sidebar-link {
+    @apply relative flex items-center gap-3 px-4 py-2.5 rounded-lg text-outline hover:bg-surface-container-low hover:text-on-surface transition-all duration-200 text-sm font-medium;
+  }
+
+  .sidebar-link.active {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+  }
+
+  .sidebar-link.active svg {
+    color: #ffffff !important;
+  }
+
+  /* ── Status / Urgency Badges ───────────── */
+  .status-badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+  }
+
+  .badge-urgency-1 {
+    @apply bg-gray-100 text-gray-600;
+  }
+
+  .badge-urgency-2 {
+    @apply bg-blue-100 text-blue-700;
+  }
+
+  .badge-urgency-3 {
+    @apply bg-orange-100 text-orange-700;
+  }
+
+  .badge-urgency-4 {
+    @apply bg-red-100 text-red-700;
+  }
+
+  /* ── Cards ─────────────────────────────── */
+  .card {
+    @apply bg-surface-container-lowest rounded-card-lg border border-outline-variant/30 shadow-ambient;
+  }
+
+  .card-stat {
+    @apply card p-6;
+  }
+}
+
+/* ── Safelist for dynamic Tailwind classes ── */
+/* border-red-400 bg-red-50 border-orange-400 bg-orange-50 border-blue-400 bg-blue-50 border-gray-400 bg-gray-50 */
+/* text-red-600 text-orange-500 text-blue-600 text-gray-400 text-purple-600 text-green-600 */
+/* bg-red-100 bg-orange-100 bg-blue-100 bg-purple-100 bg-green-100 bg-yellow-100 */
+/* text-red-700 text-orange-700 text-blue-700 text-purple-700 text-green-700 text-yellow-700 */
+/* shadow-red-200 shadow-orange-200 shadow-blue-200 shadow-yellow-200 */
+
+@layer utilities {
+  .animation-delay-2000 {
+    animation-delay: 2s;
+  }
+}
+
+@keyframes blob {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-blob {
+  animation: blob 7s infinite;
+}

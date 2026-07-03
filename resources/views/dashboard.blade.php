@@ -1,0 +1,9 @@
+@if(auth()->user()->isAdmin())
+    @include('dashboards.admin')
+@elseif(auth()->user()->isTeamLeader())
+    @include('dashboards.team_leader')
+@elseif(auth()->user()->isSectionHead())
+    @include('dashboards.section_head')
+@elseif(auth()->user()->isDeptHead())
+    @include('dashboards.dept_head')
+@endif
