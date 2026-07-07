@@ -208,8 +208,11 @@ class JobOrder extends Model
         $score = $this->urgency_level * 100;
 
         if ($this->target_date) {
-            $daysOverdue = now()->diffInDays($this->target_date, false) * -1;
-            if ($daysOverdue > 0) {
+            $today = now()->startOfDay();
+            $target = $this->target_date->startOfDay();
+
+            if ($today->greaterThan($target)) {
+                $daysOverdue = (int) abs($today->diffInDays($target, false));
                 $score += $daysOverdue * 10; // +10 poin per hari terlambat
             }
         }

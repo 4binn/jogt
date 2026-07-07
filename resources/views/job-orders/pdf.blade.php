@@ -169,71 +169,78 @@
             <td><strong>Department Head<br>(Pemesan)</strong></td>
             <td><strong>Section Head<br>(Pelaksana)</strong></td>
             <td><strong>Department Head<br>(Pelaksana)</strong></td>
-            <td><strong>Penerima</strong></td>
         </tr>
         <tr>
-            <td class="sig-box">
+            <!-- Column 1: Pemesan -->
+            <td style="height: 90px; vertical-align: bottom; padding: 5px;">
                 @if($sigOriginSH)
-                    @if($sigOriginSH->signature_image)
-                        <img src="{{ $sigOriginSH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px;">
-                    @else
-                        <div style="font-size:9px; color:#1a5276;">✓ Disetujui</div>
-                    @endif
+                    <div style="height: 40px; text-align: center; margin-bottom: 5px;">
+                        @if($sigOriginSH->signature_image)
+                            <img src="{{ $sigOriginSH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px; display: inline-block;">
+                        @else
+                            <div style="font-size:9px; color:#1a5276; line-height: 40px;">✓ Disetujui</div>
+                        @endif
+                    </div>
+                @else
+                    <div style="height: 45px;"></div>
                 @endif
-            </td>
-            <td class="sig-box">
-                @if($sigOriginDH)
-                    @if($sigOriginDH->signature_image)
-                        <img src="{{ $sigOriginDH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px;">
-                    @else
-                        <div style="font-size:9px; color:#1a5276;">✓ Disetujui</div>
-                    @endif
-                @endif
-            </td>
-            <td class="sig-box">
-                @if($sigDestSH)
-                    @if($sigDestSH->signature_image)
-                        <img src="{{ $sigDestSH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px;">
-                    @else
-                        <div style="font-size:9px; color:#1a5276;">✓ Disetujui</div>
-                    @endif
-                @endif
-            </td>
-            <td class="sig-box">
-                @if($sigDestDH)
-                    @if($sigDestDH->signature_image)
-                        <img src="{{ $sigDestDH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px;">
-                    @else
-                        <div style="font-size:9px; color:#1a5276;">✓ Disetujui</div>
-                    @endif
-                @endif
-            </td>
-            <td class="sig-box"></td>
-        </tr>
-        <tr>
-            <td>
-                <div class="sig-name">{{ $sigOriginSH?->user->name ?? '________________' }}</div>
+                <div class="sig-name" style="margin-top: 0; border-top: 1px solid #000; padding-top: 2px;">{{ $sigOriginSH?->user->name ?? '________________' }}</div>
                 <div class="sig-title">Section Head ({{ $jobOrder->originDepartment->code }})</div>
                 @if($sigOriginSH)<div class="sig-title">{{ $sigOriginSH->signed_at->format('d/m/Y') }}</div>@endif
             </td>
-            <td>
-                <div class="sig-name">{{ $sigOriginDH?->user->name ?? '________________' }}</div>
+
+            <!-- Column 2: Dept Head Pemesan -->
+            <td style="height: 90px; vertical-align: bottom; padding: 5px;">
+                @if($sigOriginDH)
+                    <div style="height: 40px; text-align: center; margin-bottom: 5px;">
+                        @if($sigOriginDH->signature_image)
+                            <img src="{{ $sigOriginDH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px; display: inline-block;">
+                        @else
+                            <div style="font-size:9px; color:#1a5276; line-height: 40px;">✓ Disetujui</div>
+                        @endif
+                    </div>
+                @else
+                    <div style="height: 45px;"></div>
+                @endif
+                <div class="sig-name" style="margin-top: 0; border-top: 1px solid #000; padding-top: 2px;">{{ $sigOriginDH?->user->name ?? '________________' }}</div>
                 <div class="sig-title">Dept. Head ({{ $jobOrder->originDepartment->code }})</div>
                 @if($sigOriginDH)<div class="sig-title">{{ $sigOriginDH->signed_at->format('d/m/Y') }}</div>@endif
             </td>
-            <td>
-                <div class="sig-name">{{ $sigDestSH?->user->name ?? '________________' }}</div>
+
+            <!-- Column 3: Section Head Pelaksana -->
+            <td style="height: 90px; vertical-align: bottom; padding: 5px;">
+                @if($sigDestSH)
+                    <div style="height: 40px; text-align: center; margin-bottom: 5px;">
+                        @if($sigDestSH->signature_image)
+                            <img src="{{ $sigDestSH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px; display: inline-block;">
+                        @else
+                            <div style="font-size:9px; color:#1a5276; line-height: 40px;">✓ Disetujui</div>
+                        @endif
+                    </div>
+                @else
+                    <div style="height: 45px;"></div>
+                @endif
+                <div class="sig-name" style="margin-top: 0; border-top: 1px solid #000; padding-top: 2px;">{{ $sigDestSH?->user->name ?? '________________' }}</div>
                 <div class="sig-title">Section Head ({{ $jobOrder->destinationDepartment->code }})</div>
                 @if($sigDestSH)<div class="sig-title">{{ $sigDestSH->signed_at->format('d/m/Y') }}</div>@endif
             </td>
-            <td>
-                <div class="sig-name">{{ $sigDestDH?->user->name ?? '________________' }}</div>
+
+            <!-- Column 4: Dept Head Pelaksana -->
+            <td style="height: 90px; vertical-align: bottom; padding: 5px;">
+                @if($sigDestDH)
+                    <div style="height: 40px; text-align: center; margin-bottom: 5px;">
+                        @if($sigDestDH->signature_image)
+                            <img src="{{ $sigDestDH->signature_image }}" alt="TTD" style="max-height:40px; max-width:80px; display: inline-block;">
+                        @else
+                            <div style="font-size:9px; color:#1a5276; line-height: 40px;">✓ Disetujui</div>
+                        @endif
+                    </div>
+                @else
+                    <div style="height: 45px;"></div>
+                @endif
+                <div class="sig-name" style="margin-top: 0; border-top: 1px solid #000; padding-top: 2px;">{{ $sigDestDH?->user->name ?? '________________' }}</div>
                 <div class="sig-title">Dept. Head ({{ $jobOrder->destinationDepartment->code }})</div>
                 @if($sigDestDH)<div class="sig-title">{{ $sigDestDH->signed_at->format('d/m/Y') }}</div>@endif
-            </td>
-            <td>
-                <div class="sig-name">________________</div>
-                <div class="sig-title">Penerima</div>
             </td>
         </tr>
     </table>

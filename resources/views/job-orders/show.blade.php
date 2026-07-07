@@ -164,7 +164,7 @@
                     @if($jobOrder->image_path)
                     <div class="mt-4">
                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Lampiran Gambar</p>
-                        <div class="relative group cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200">
+                        <div class="relative group cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200" onclick="openImageModal('{{ asset('storage/' . $jobOrder->image_path) }}')">
                             <img src="{{ asset('storage/' . $jobOrder->image_path) }}" 
                                  class="w-full h-auto max-h-[400px] object-cover hover:scale-105 transition-transform duration-500" 
                                  alt="Lampiran Job Order">
@@ -177,7 +177,7 @@
                         <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">Dokumentasi Hasil Kerja (Team Leader)</p>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                             @foreach($jobOrder->work_images as $path)
-                            <div class="relative group cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200">
+                            <div class="relative group cursor-zoom-in overflow-hidden rounded-2xl border border-slate-200" onclick="openImageModal('{{ asset('storage/' . $path) }}')">
                                 <img src="{{ asset('storage/' . $path) }}" 
                                      class="w-full h-auto aspect-video object-cover hover:scale-105 transition-transform duration-500" 
                                      alt="Foto Hasil Kerja">
@@ -435,20 +435,9 @@
                         </div>
                         <div class="text-left">
                             <p class="text-sm font-semibold text-blue-700 group-hover:text-blue-800 transition-colors">Preview PDF</p>
-                            <p class="text-xs text-blue-500">Lihat dokumen sebelum mengunduh</p>
+                            <p class="text-xs text-blue-500">Lihat dokumen PDF</p>
                         </div>
                     </button>
-                    {{-- Download PDF --}}
-                    <a href="{{ route('job-orders.export-pdf', $jobOrder) }}"
-                       class="w-full flex items-center gap-3 p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors group">
-                        <div class="w-9 h-9 bg-red-100 rounded-lg flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm font-semibold text-slate-700 group-hover:text-blue-600 transition-colors">Unduh PDF</p>
-                            <p class="text-xs text-slate-400">Download langsung ke perangkat</p>
-                        </div>
-                    </a>
                 </div>
             </div>
             @endif
@@ -467,11 +456,6 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('job-orders.export-pdf', $jobOrder) }}"
-                           class="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                            Unduh PDF
-                        </a>
                         <button type="button" onclick="closePdfPreview()"
                             class="bg-white/10 hover:bg-white/20 text-white rounded-lg p-2 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -649,6 +633,14 @@
                 </form>
             </div>
         </div>
+    </div>
+
+    <!-- Fullscreen Image Modal -->
+    <div id="image-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-6 cursor-zoom-out" onclick="closeImageModal()">
+        <img id="image-modal-img" src="" alt="Preview" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl">
+        <button type="button" onclick="closeImageModal()" class="absolute top-4 right-4 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white rounded-full p-2 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
     </div>
 
 @push('scripts')
@@ -1053,6 +1045,21 @@ function closeCompletionUploadModal() {
         });
     }
 })();
+
+// ═══ Fullscreen Modal Functions ═══
+function openImageModal(src) {
+    const modal = document.getElementById('image-modal');
+    const modalImg = document.getElementById('image-modal-img');
+    modalImg.src = src;
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeImageModal() {
+    const modal = document.getElementById('image-modal');
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
 </script>
 @endpush
 </x-app-layout>
