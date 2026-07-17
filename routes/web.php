@@ -23,6 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/diproses',              [JobOrderController::class, 'indexDiproses'])->name('diproses');
         Route::get('/pending',               [JobOrderController::class, 'indexPending'])->name('pending');
         Route::get('/selesai',               [JobOrderController::class, 'indexSelesai'])->name('selesai');
+        Route::get('/bulk-download',         [JobOrderController::class, 'bulkDownload'])->name('bulk-download');
         Route::get('/ditolak',               [JobOrderController::class, 'indexDitolak'])->name('ditolak');
         Route::get('/my-tasks',              [JobOrderController::class, 'myTasks'])->name('my-tasks');
         Route::get('/my-tasks/diproses',     [JobOrderController::class, 'myTasksDiproses'])->name('my-tasks.diproses');

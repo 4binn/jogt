@@ -59,12 +59,13 @@
 
     {{-- Filter Bar --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 mb-5">
-        <form method="GET" class="flex flex-wrap items-end gap-3">
+        <form id="filterForm" method="GET" class="flex flex-wrap items-end gap-3" x-data="{ timeRange: '{{ request('time_range', '') }}' }">
             <div class="flex-1 min-w-[200px]">
                 <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cari</label>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="No. JO atau deskripsi..."
                     class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
             </div>
+            
             <div class="w-36">
                 <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Urgensi</label>
                 <select name="urgency" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
@@ -75,10 +76,62 @@
                     <option value="1" {{ request('urgency') == 1 ? 'selected' : '' }}>Rendah</option>
                 </select>
             </div>
-            <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-colors">
-                Cari
-            </button>
-            @if(request('search') || request('urgency'))
+
+            @if($subMenu === 'selesai')
+            <div class="w-40">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Rentang Waktu</label>
+                <select name="time_range" x-model="timeRange" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    <option value="">Semua Waktu</option>
+                    <option value="daily">Harian</option>
+                    <option value="weekly">Mingguan</option>
+                    <option value="monthly">Bulanan</option>
+                    <option value="yearly">Tahunan</option>
+                </select>
+            </div>
+
+            <!-- Input Dinamis Berdasarkan Filter Waktu -->
+            <div x-show="timeRange === 'daily'" class="w-44" style="display: none;">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Tanggal</label>
+                <input type="date" name="date" value="{{ request('date', now()->format('Y-m-d')) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+            </div>
+
+            <div x-show="timeRange === 'weekly'" class="w-44" style="display: none;">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Minggu</label>
+                <input type="week" name="week" value="{{ request('week', now()->format('Y-\WW')) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+            </div>
+
+            <div x-show="timeRange === 'monthly'" class="w-44" style="display: none;">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Bulan</label>
+                <input type="month" name="month" value="{{ request('month', now()->format('Y-m')) }}" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+            </div>
+
+            <div x-show="timeRange === 'yearly'" class="w-36" style="display: none;">
+                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Tahun</label>
+                <select name="year" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40">
+                    @php $currentYear = now()->format('Y'); @endphp
+                    @for($y = $currentYear; $y >= 2024; $y--)
+                        <option value="{{ $y }}" {{ request('year', $currentYear) == $y ? 'selected' : '' }}>{{ $y }}</option>
+                    @endfor
+                </select>
+            </div>
+            @endif
+
+            <div class="flex gap-2">
+                <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer">
+                    Cari
+                </button>
+                
+                @if($subMenu === 'selesai')
+                <button type="button" onclick="downloadMassal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+                    </svg>
+                    Download Massal
+                </button>
+                @endif
+            </div>
+
+            @if(request('search') || request('urgency') || request('time_range'))
                 <a href="{{ request()->url() }}" class="text-sm text-slate-400 hover:text-slate-600 underline py-2">Reset</a>
             @endif
         </form>
@@ -102,9 +155,7 @@
                         @if($subMenu === 'diproses')
                         <th class="text-left px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Team Leader</th>
                         @endif
-                        @if($subMenu === 'terbuka' && $user->isSectionHead() && $user->department_id)
-                        <th class="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase">Aksi</th>
-                        @endif
+
                         <th class="text-center px-4 py-3 text-xs font-semibold text-slate-500 uppercase w-20">Detail</th>
                     </tr>
                 </thead>
@@ -155,42 +206,7 @@
                             @endif
                         </td>
                         @endif
-                        @if($subMenu === 'terbuka' && $user->isSectionHead() && $user->department_id === $jo->destination_department_id)
-                        <td class="px-4 py-3 text-center">
-                            <div class="flex items-center justify-center gap-1">
-                                {{-- Assign Team Leader (Redirects to Detail page to Sign and Assign) --}}
-                                @if(!empty($teamLeaders) && count($teamLeaders) > 0)
-                                <a href="{{ route('job-orders.show', $jo) }}"
-                                    class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                    Tugaskan & Ttd
-                                </a>
-                                @endif
-                                {{-- Reject --}}
-                                <div x-data="{ rejectOpen: false }" class="relative">
-                                    <button @click="rejectOpen = !rejectOpen" type="button"
-                                        class="inline-flex items-center bg-red-100 hover:bg-red-200 text-red-700 p-1.5 rounded-lg transition-colors" title="Tolak">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                                    </button>
-                                    <div x-show="rejectOpen" @click.outside="rejectOpen = false" x-transition
-                                        class="absolute right-0 mt-1 w-64 bg-white border border-red-200 rounded-xl shadow-lg z-20 p-3">
-                                        <form method="POST" action="{{ route('job-orders.accept', $jo) }}">
-                                            @csrf
-                                            <input type="hidden" name="action" value="rejected">
-                                            <p class="text-xs font-semibold text-red-600 mb-2">Tolak Job Order</p>
-                                            <textarea name="notes" rows="2" required placeholder="Alasan penolakan..."
-                                                class="w-full rounded-lg px-2 py-1.5 text-xs border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-400 resize-none mb-2"></textarea>
-                                            <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white py-1.5 rounded-lg text-xs font-semibold">Konfirmasi Tolak</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-                        @elseif($subMenu === 'terbuka' && $user->isSectionHead())
-                        <td class="px-4 py-3 text-center">
-                            <span class="text-xs text-slate-400">-</span>
-                        </td>
-                        @endif
+
                         <td class="px-4 py-3 text-center">
                             <a href="{{ route('job-orders.show', $jo) }}" class="inline-flex items-center gap-1 text-primary hover:text-primary/80 text-xs font-semibold transition-colors">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
@@ -218,6 +234,27 @@
         <div class="px-5 py-3 border-t border-slate-100">
             {{ $jobOrders->links() }}
         </div>
+        @endif
+        @if($subMenu === 'selesai')
+        @push('scripts')
+        <script>
+        function downloadMassal() {
+            const form = document.getElementById('filterForm');
+            const formData = new FormData(form);
+            
+            // Hapus parameter pencarian kosong agar URL tetap rapi
+            if (!formData.get('search')) {
+                formData.delete('search');
+            }
+            if (!formData.get('urgency')) {
+                formData.delete('urgency');
+            }
+            
+            const params = new URLSearchParams(formData);
+            window.location.href = "{{ route('job-orders.bulk-download') }}?" + params.toString();
+        }
+        </script>
+        @endpush
         @endif
     </div>
 </x-app-layout>

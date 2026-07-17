@@ -310,6 +310,27 @@
                 </div>
                 <div class="p-5">
                     <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Tanda Tangan Digital</p>
+                    
+                    @if(Auth::user()->signature_template)
+                    <div x-data="{ useTemplate: true }" class="mb-3">
+                        <label class="flex items-center gap-2 text-xs text-slate-600 font-medium cursor-pointer mb-2">
+                            <input type="checkbox" id="useTemplateCheckbox" x-model="useTemplate" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                            Gunakan Template Tanda Tangan Anda
+                        </label>
+                        
+                        <div x-show="useTemplate" class="border border-slate-200 rounded-xl p-2 bg-white flex items-center justify-center h-[140px]">
+                            <img src="{{ Auth::user()->signature_template }}" alt="Template TTD" class="max-h-full max-w-full object-contain">
+                        </div>
+                        
+                        <div x-show="!useTemplate" class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative" style="height:140px;">
+                            <canvas id="signaturePad" class="w-full h-full rounded-xl cursor-crosshair block" style="touch-action:none;"></canvas>
+                            <p id="signHint" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 pointer-events-none">Tanda tangan di sini...</p>
+                        </div>
+                        <div x-show="!useTemplate" class="flex gap-2 mt-2">
+                            <button type="button" id="clearBtn" class="text-xs text-slate-400 hover:text-slate-600 underline">Hapus</button>
+                        </div>
+                    </div>
+                    @else
                     <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative" style="height:140px;">
                         <canvas id="signaturePad"
                                 class="w-full h-full rounded-xl cursor-crosshair block"
@@ -319,6 +340,7 @@
                     <div class="flex gap-2 mt-2">
                         <button type="button" id="clearBtn" class="text-xs text-slate-400 hover:text-slate-600 underline">Hapus</button>
                     </div>
+                    @endif
 
                     {{-- Tombol Setujui --}}
                     <form method="POST" action="{{ route('job-orders.approve', $jobOrder) }}" id="approveForm" class="mt-4">
@@ -384,6 +406,27 @@
 
                         {{-- Tanda Tangan --}}
                         <p class="text-xs font-semibold text-slate-600 uppercase tracking-wide mb-2">Tanda Tangan Digital</p>
+                        
+                        @if(Auth::user()->signature_template)
+                        <div x-data="{ useTemplate: true }" class="mb-3">
+                            <label class="flex items-center gap-2 text-xs text-slate-600 font-medium cursor-pointer mb-2">
+                                <input type="checkbox" id="useTemplateCheckboxAssign" x-model="useTemplate" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                Gunakan Template Tanda Tangan Anda
+                            </label>
+                            
+                            <div x-show="useTemplate" class="border border-slate-200 rounded-xl p-2 bg-white flex items-center justify-center h-[140px]">
+                                <img src="{{ Auth::user()->signature_template }}" alt="Template TTD" class="max-h-full max-w-full object-contain">
+                            </div>
+                            
+                            <div x-show="!useTemplate" class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative" style="height:140px;">
+                                <canvas id="signaturePadAssign" class="w-full h-full rounded-xl cursor-crosshair block" style="touch-action:none;"></canvas>
+                                <p id="signHintAssign" class="absolute inset-0 flex items-center justify-center text-xs text-slate-400 pointer-events-none">Tanda tangan di sini...</p>
+                            </div>
+                            <div x-show="!useTemplate" class="flex gap-2 mt-2">
+                                <button type="button" id="clearBtnAssign" class="text-xs text-slate-400 hover:text-slate-600 underline">Hapus</button>
+                            </div>
+                        </div>
+                        @else
                         <div class="border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 relative mb-2" style="height:140px;">
                             <canvas id="signaturePad"
                                     class="w-full h-full rounded-xl cursor-crosshair block"
@@ -393,6 +436,7 @@
                         <div class="flex gap-2 mt-1 mb-4">
                             <button type="button" id="clearBtn" class="text-xs text-slate-400 hover:text-slate-600 underline">Hapus</button>
                         </div>
+                        @endif
 
                         <input type="hidden" name="signature_image" id="signatureData">
                         
@@ -650,115 +694,221 @@
     var canvas            = document.getElementById('signaturePad');
     var hint              = document.getElementById('signHint');
     var clearBtn          = document.getElementById('clearBtn');
+    
+    var canvasAssign      = document.getElementById('signaturePadAssign');
+    var hintAssign        = document.getElementById('signHintAssign');
+    var clearBtnAssign    = document.getElementById('clearBtnAssign');
+    
     var approveForm       = document.getElementById('approveForm');
     var assignAndSignForm = document.getElementById('assignAndSignForm');
     var sigInput          = document.getElementById('signatureData');
     var rejectBtn         = document.getElementById('toggleRejectBtn');
     var rejectBox         = document.getElementById('rejectBox');
 
-    if (!canvas) return; // Hanya lanjut jika signature pad ada
+    // ─── Initialize regular signature pad ───
+    if (canvas) {
+        var ctx     = canvas.getContext('2d');
+        var drawing = false;
+        var hasSig  = false;
 
-    var ctx     = canvas.getContext('2d');
-    var drawing = false;
-    var hasSig  = false;
+        function resizeCanvas() {
+            var rect = canvas.getBoundingClientRect();
+            var dpr  = window.devicePixelRatio || 1;
+            canvas.width  = rect.width  * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth   = 2.5;
+            ctx.lineCap     = 'round';
+            ctx.lineJoin    = 'round';
+        }
 
-    // ─── Resize canvas agar tidak blur ───────────────────
-    function resizeCanvas() {
-        var rect = canvas.getBoundingClientRect();
-        var dpr  = window.devicePixelRatio || 1;
-        canvas.width  = rect.width  * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-        ctx.strokeStyle = '#1e293b';
-        ctx.lineWidth   = 2.5;
-        ctx.lineCap     = 'round';
-        ctx.lineJoin    = 'round';
-    }
+        function getPos(e) {
+            var rect = canvas.getBoundingClientRect();
+            var src  = e.touches ? e.touches[0] : e;
+            return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+        }
 
-    function getPos(e) {
-        var rect = canvas.getBoundingClientRect();
-        var src  = e.touches ? e.touches[0] : e;
-        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
-    }
+        function hideHint() {
+            if (hint) hint.style.display = 'none';
+        }
 
-    function hideHint() {
-        if (hint) hint.style.display = 'none';
-    }
+        function showHint() {
+            if (hint) hint.style.removeProperty('display');
+        }
 
-    function showHint() {
-        if (hint) hint.style.removeProperty('display');
-    }
-
-    // ─── Mouse events ─────────────────────────────────────
-    canvas.addEventListener('mousedown', function (e) {
-        drawing = true;
-        var p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-    });
-    canvas.addEventListener('mousemove', function (e) {
-        if (!drawing) return;
-        var p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        hasSig = true;
-        hideHint();
-    });
-    canvas.addEventListener('mouseup',    function () { drawing = false; });
-    canvas.addEventListener('mouseleave', function () { drawing = false; });
-
-    // ─── Touch events ─────────────────────────────────────
-    canvas.addEventListener('touchstart', function (e) {
-        e.preventDefault();
-        drawing = true;
-        var p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-    }, { passive: false });
-    canvas.addEventListener('touchmove', function (e) {
-        e.preventDefault();
-        if (!drawing) return;
-        var p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        hasSig = true;
-        hideHint();
-    }, { passive: false });
-    canvas.addEventListener('touchend', function () { drawing = false; });
-
-    // ─── Tombol Hapus ─────────────────────────────────────
-    if (clearBtn) {
-        clearBtn.addEventListener('click', function () {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            hasSig = false;
-            showHint();
+        canvas.addEventListener('mousedown', function (e) {
+            drawing = true;
+            var p = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
         });
+        canvas.addEventListener('mousemove', function (e) {
+            if (!drawing) return;
+            var p = getPos(e);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            hasSig = true;
+            hideHint();
+        });
+        canvas.addEventListener('mouseup',    function () { drawing = false; });
+        canvas.addEventListener('mouseleave', function () { drawing = false; });
+
+        canvas.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            drawing = true;
+            var p = getPos(e);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+        }, { passive: false });
+        canvas.addEventListener('touchmove', function (e) {
+            e.preventDefault();
+            if (!drawing) return;
+            var p = getPos(e);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            hasSig = true;
+            hideHint();
+        }, { passive: false });
+        canvas.addEventListener('touchend', function () { drawing = false; });
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasSig = false;
+                showHint();
+            });
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
     }
 
-    // ─── Form Approve — inject signature sebelum submit ──
+    // ─── Initialize assign signature pad ───
+    if (canvasAssign) {
+        var ctxAssign     = canvasAssign.getContext('2d');
+        var drawingAssign = false;
+        var hasSigAssign  = false;
+
+        function resizeCanvasAssign() {
+            var rect = canvasAssign.getBoundingClientRect();
+            var dpr  = window.devicePixelRatio || 1;
+            canvasAssign.width  = rect.width  * dpr;
+            canvasAssign.height = rect.height * dpr;
+            ctxAssign.scale(dpr, dpr);
+            ctxAssign.strokeStyle = '#1e293b';
+            ctxAssign.lineWidth   = 2.5;
+            ctxAssign.lineCap     = 'round';
+            ctxAssign.lineJoin    = 'round';
+        }
+
+        function getPosAssign(e) {
+            var rect = canvasAssign.getBoundingClientRect();
+            var src  = e.touches ? e.touches[0] : e;
+            return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+        }
+
+        function hideHintAssign() {
+            if (hintAssign) hintAssign.style.display = 'none';
+        }
+
+        function showHintAssign() {
+            if (hintAssign) hintAssign.style.removeProperty('display');
+        }
+
+        canvasAssign.addEventListener('mousedown', function (e) {
+            drawingAssign = true;
+            var p = getPosAssign(e);
+            ctxAssign.beginPath();
+            ctxAssign.moveTo(p.x, p.y);
+        });
+        canvasAssign.addEventListener('mousemove', function (e) {
+            if (!drawingAssign) return;
+            var p = getPosAssign(e);
+            ctxAssign.lineTo(p.x, p.y);
+            ctxAssign.stroke();
+            hasSigAssign = true;
+            hideHintAssign();
+        });
+        canvasAssign.addEventListener('mouseup',    function () { drawingAssign = false; });
+        canvasAssign.addEventListener('mouseleave', function () { drawingAssign = false; });
+
+        canvasAssign.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            drawingAssign = true;
+            var p = getPosAssign(e);
+            ctxAssign.beginPath();
+            ctxAssign.moveTo(p.x, p.y);
+        }, { passive: false });
+        canvasAssign.addEventListener('touchmove', function (e) {
+            e.preventDefault();
+            if (!drawingAssign) return;
+            var p = getPosAssign(e);
+            ctxAssign.lineTo(p.x, p.y);
+            ctxAssign.stroke();
+            hasSigAssign = true;
+            hideHintAssign();
+        }, { passive: false });
+        canvasAssign.addEventListener('touchend', function () { drawingAssign = false; });
+
+        if (clearBtnAssign) {
+            clearBtnAssign.addEventListener('click', function () {
+                ctxAssign.clearRect(0, 0, canvasAssign.width, canvasAssign.height);
+                hasSigAssign = false;
+                showHintAssign();
+            });
+        }
+
+        window.addEventListener('resize', resizeCanvasAssign);
+        resizeCanvasAssign();
+    }
+
+    // ─── Form Approve Submit ───
     if (approveForm) {
         approveForm.addEventListener('submit', function (e) {
+            var useTemplateChk = document.getElementById('useTemplateCheckbox');
+            if (useTemplateChk && useTemplateChk.checked) {
+                if (sigInput) {
+                    sigInput.value = '{{ Auth::user()->signature_template }}';
+                }
+                return true;
+            }
+            
             if (!hasSig) {
                 e.preventDefault();
                 openValidationModal();
                 return false;
             }
-            if (sigInput) {
+            if (sigInput && canvas) {
                 sigInput.value = canvas.toDataURL('image/png');
             }
         });
     }
 
+    // ─── Form Assign Submit ───
     if (assignAndSignForm) {
         assignAndSignForm.addEventListener('submit', function (e) {
-            if (!hasSig) {
+            var useTemplateChk = document.getElementById('useTemplateCheckboxAssign');
+            if (useTemplateChk && useTemplateChk.checked) {
+                var assignSigInput = document.querySelector('#assignAndSignForm #signatureData');
+                if (assignSigInput) {
+                    assignSigInput.value = '{{ Auth::user()->signature_template }}';
+                }
+                return true;
+            }
+            
+            // If template check is not present or unchecked, require drawing
+            var assignSigInput = document.querySelector('#assignAndSignForm #signatureData');
+            var assignHasSig = useTemplateChk ? hasSigAssign : hasSig;
+            var activeCanvas = canvasAssign || canvas;
+            
+            if (!assignHasSig) {
                 e.preventDefault();
                 openValidationModal();
                 return false;
             }
-            var assignSigInput = document.querySelector('#assignAndSignForm #signatureData');
-            if (assignSigInput) {
-                assignSigInput.value = canvas.toDataURL('image/png');
+            if (assignSigInput && activeCanvas) {
+                assignSigInput.value = activeCanvas.toDataURL('image/png');
             }
         });
     }

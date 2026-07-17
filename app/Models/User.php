@@ -22,6 +22,7 @@ class User extends Authenticatable
         'role',
         'department_id',
         'profile_picture',
+        'signature_template',
     ];
 
     protected $hidden = [

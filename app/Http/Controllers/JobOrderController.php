@@ -195,6 +195,43 @@ class JobOrderController extends Controller
     }
 
     // ═════════════════════════════════════════
+    //  DOWNLOAD MASSAL JO SELESAI (PDF Gabungan)
+    // ═════════════════════════════════════════
+    public function bulkDownload(Request $request)
+    {
+        $user   = Auth::user();
+        $deptId = $user->department_id;
+
+        abort_if($user->isTeamLeader(), 403);
+
+        $query = JobOrder::with(['originDepartment', 'destinationDepartment', 'creator', 'assignedTeamLeader', 'items', 'jobTypes', 'jobPurposes'])
+            ->where('status', 'completed');
+
+        $query->where(function ($q) use ($deptId) {
+            $q->where('origin_department_id', $deptId)
+              ->orWhere('destination_department_id', $deptId);
+        });
+
+        $this->applyFilters($query, $request);
+
+        $jobOrders = $query->get();
+
+        if ($jobOrders->isEmpty()) {
+            return back()->with('error', 'Tidak ada Job Order selesai yang sesuai dengan kriteria filter.');
+        }
+
+        // Optimasi untuk pemrosesan PDF banyak halaman
+        ini_set('max_execution_time', 300);
+        ini_set('memory_limit', '512M');
+
+        $pdf = app('dompdf.wrapper')->loadView('job-orders.bulk-pdf', compact('jobOrders'));
+        
+        $filename = 'Rekap_JO_Selesai_' . now()->format('Ymd_His') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    // ═════════════════════════════════════════
     //  SUB-MENU: DITOLAK (rejected)
     // ═════════════════════════════════════════
     public function indexDitolak(Request $request)
@@ -761,6 +798,40 @@ class JobOrderController extends Controller
 
         if ($urgency) {
             $query->where('urgency_level', $urgency);
+        }
+
+        // Filter Rentang Waktu (Harian, Mingguan, Bulanan, Tahunan)
+        $timeRange = $request->get('time_range');
+        if ($timeRange) {
+            if ($timeRange === 'daily') {
+                $date = $request->get('date', now()->format('Y-m-d'));
+                $query->whereDate('created_at', $date);
+            } elseif ($timeRange === 'weekly') {
+                $weekStr = $request->get('week', now()->format('Y-\WW'));
+                if (preg_match('/^(\d{4})-W(\d{2})$/', $weekStr, $matches)) {
+                    $year = intval($matches[1]);
+                    $week = intval($matches[2]);
+                    
+                    $dto = new \DateTime();
+                    $dto->setISODate($year, $week);
+                    $startOfWeek = $dto->format('Y-m-d 00:00:00');
+                    $dto->modify('+6 days');
+                    $endOfWeek = $dto->format('Y-m-d 23:59:59');
+                    
+                    $query->whereBetween('created_at', [$startOfWeek, $endOfWeek]);
+                }
+            } elseif ($timeRange === 'monthly') {
+                $monthStr = $request->get('month', now()->format('Y-m'));
+                if (preg_match('/^(\d{4})-(\d{2})$/', $monthStr, $matches)) {
+                    $year = intval($matches[1]);
+                    $month = intval($matches[2]);
+                    $query->whereYear('created_at', $year)
+                          ->whereMonth('created_at', $month);
+                }
+            } elseif ($timeRange === 'yearly') {
+                $year = $request->get('year', now()->format('Y'));
+                $query->whereYear('created_at', $year);
+            }
         }
     }
 }

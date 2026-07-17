@@ -43,6 +43,11 @@ class ProfileController extends Controller
             }
         }
 
+        // Handle signature template removal
+        if ($request->has('remove_signature_template') && $request->boolean('remove_signature_template')) {
+            $user->signature_template = null;
+        }
+
         // Handle profile picture upload
         if ($request->hasFile('profile_picture')) {
             $file = $request->file('profile_picture');

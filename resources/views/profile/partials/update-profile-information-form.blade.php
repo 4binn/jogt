@@ -13,7 +13,7 @@
         @csrf
     </form>
 
-    <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
+    <form id="profileUpdateForm" method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6" enctype="multipart/form-data">
         @csrf
         @method('patch')
 
@@ -110,7 +110,66 @@
             @endif
         </div>
 
-        <div class="flex items-center gap-4">
+        <!-- Template Tanda Tangan -->
+        <div class="bg-slate-50/50 p-4 rounded-xl border border-slate-100 mt-6" 
+             x-data="{ 
+                hasTemplate: {{ $user->signature_template ? 'true' : 'false' }},
+                removed: false,
+                removeTemplate() {
+                    this.hasTemplate = false;
+                    this.removed = true;
+                    document.getElementById('remove_signature_template').value = '1';
+                },
+                cancelChange() {
+                    this.hasTemplate = true;
+                    this.removed = false;
+                    document.getElementById('remove_signature_template').value = '0';
+                    document.getElementById('profileSigData').value = '';
+                }
+             }">
+            <x-input-label :value="__('Template Tanda Tangan')" class="mb-3" />
+            
+            <!-- Preview Tanda Tangan yang Ada -->
+            <div x-show="hasTemplate" class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="border border-slate-200 rounded-lg p-2 bg-white flex items-center justify-center shrink-0 w-48 h-24">
+                    @if($user->signature_template)
+                        <img src="{{ $user->signature_template }}" alt="Template TTD" class="max-h-full max-w-full object-contain">
+                    @endif
+                </div>
+                <div class="flex flex-col gap-2">
+                    <button type="button" @click="removeTemplate()" class="inline-flex items-center px-4 py-2 bg-red-50 border border-red-100 rounded-xl font-bold text-[11px] text-red-600 uppercase tracking-wider shadow-sm hover:bg-red-100/50 focus:outline-none transition">
+                        {{ __('Hapus Template') }}
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Canvas untuk menggambar baru -->
+            <div x-show="!hasTemplate" class="space-y-3">
+                <div class="relative w-full max-w-[320px] h-[150px] border border-slate-300 rounded-lg bg-white overflow-hidden shadow-inner">
+                    <canvas id="profileSigCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                    <div id="profileSigHint" class="absolute inset-0 flex items-center justify-center text-slate-400 text-xs pointer-events-none select-none">
+                        Tanda tangani di sini
+                    </div>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button type="button" id="profileClearBtn" class="inline-flex items-center px-3 py-1.5 bg-white border border-slate-300 rounded-lg font-semibold text-xs text-slate-700 hover:bg-slate-50 focus:outline-none transition">
+                        {{ __('Bersihkan') }}
+                    </button>
+                    <div x-show="removed">
+                        <button type="button" @click="cancelChange()" class="inline-flex items-center px-3 py-1.5 bg-slate-100 border border-slate-200 rounded-lg font-semibold text-xs text-slate-700 hover:bg-slate-200 focus:outline-none transition">
+                            {{ __('Batal') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <input type="hidden" name="signature_template" id="profileSigData">
+            <input type="hidden" name="remove_signature_template" id="remove_signature_template" value="0">
+            <p class="text-[11px] text-slate-400 mt-2">Template ini akan digunakan otomatis ketika melakukan persetujuan (approval) Job Order.</p>
+        </div>
+
+        <div class="flex items-center gap-4 mt-6">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'profile-updated')
@@ -125,3 +184,100 @@
         </div>
     </form>
 </section>
+
+@push('scripts')
+<script>
+(function () {
+    var canvas   = document.getElementById('profileSigCanvas');
+    var hint     = document.getElementById('profileSigHint');
+    var clearBtn = document.getElementById('profileClearBtn');
+    var form     = document.getElementById('profileUpdateForm');
+    var sigInput = document.getElementById('profileSigData');
+
+    if (!canvas) return;
+
+    var ctx     = canvas.getContext('2d');
+    var drawing = false;
+    var hasSig  = false;
+
+    // Resize canvas properly
+    function resizeCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        var dpr  = window.devicePixelRatio || 1;
+        canvas.width  = rect.width  * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth   = 2.5;
+        ctx.lineCap     = 'round';
+        ctx.lineJoin    = 'round';
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    function getPos(e) {
+        var rect = canvas.getBoundingClientRect();
+        var src  = e.touches ? e.touches[0] : e;
+        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+    }
+
+    // Mouse events
+    canvas.addEventListener('mousedown', function (e) {
+        drawing = true;
+        var p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('mousemove', function (e) {
+        if (!drawing) return;
+        var p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        hasSig = true;
+        if (hint) hint.style.display = 'none';
+    });
+    canvas.addEventListener('mouseup',    function () { drawing = false; });
+    canvas.addEventListener('mouseleave', function () { drawing = false; });
+
+    // Touch events
+    canvas.addEventListener('touchstart', function (e) {
+        e.preventDefault();
+        drawing = true;
+        var p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function (e) {
+        e.preventDefault();
+        if (!drawing) return;
+        var p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        hasSig = true;
+        if (hint) hint.style.display = 'none';
+    }, { passive: false });
+    canvas.addEventListener('touchend', function () { drawing = false; });
+
+    // Clear Button
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hasSig = false;
+            if (hint) hint.style.removeProperty('display');
+            if (sigInput) sigInput.value = '';
+        });
+    }
+
+    // Inject signature template on form submit if drawn
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            // Only set value if canvas has signature
+            if (hasSig && sigInput) {
+                sigInput.value = canvas.toDataURL('image/png');
+            }
+        });
+    }
+})();
+</script>
+@endpush

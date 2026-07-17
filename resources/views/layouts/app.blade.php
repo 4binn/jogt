@@ -566,8 +566,7 @@
                         </button>
                         <form method="POST" action="{{ route('logout') }}" class="flex-1">
                             @csrf
-                            <button type="submit" 
-                                    class="w-full rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 active:bg-red-800 transition-colors shadow-lg shadow-red-100">
+                            <button type="submit" class="w-full rounded-xl bg-red-600 py-2.5 text-sm font-semibold text-white hover:bg-red-700 active:bg-red-800 transition-colors shadow-lg shadow-red-100">
                                 Keluar
                             </button>
                         </form>
