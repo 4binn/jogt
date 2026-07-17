@@ -11,6 +11,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\JobOrderNotification;
 
 class JobOrderController extends Controller
 {
@@ -403,7 +405,7 @@ class JobOrderController extends Controller
         $jobOrderModel = new JobOrder();
         $urgencyLevel = $jobOrderModel->determineUrgencyLevel($request->input('job_types'), $request->input('purposes'));
 
-        DB::transaction(function () use ($validated, $request, $user, $imagePath, $urgencyLevel) {
+        $jo = DB::transaction(function () use ($validated, $request, $user, $imagePath, $urgencyLevel) {
             $jo = JobOrder::create([
                 ...$validated,
                 'origin_department_id' => $user->department_id,
@@ -430,7 +432,20 @@ class JobOrderController extends Controller
                     ]);
                 }
             }
+            return $jo;
         });
+
+        // Kirim email ke Section Head Pemohon (Origin Section Head) untuk meminta persetujuan / ttd
+        $sectionHead = User::where('department_id', $user->department_id)
+            ->where('role', 'section_head')
+            ->first();
+        if ($sectionHead && $sectionHead->email) {
+            try {
+                Mail::to($sectionHead->email)->send(new JobOrderNotification($jo, 'pending_signature', 'Section Head'));
+            } catch (\Exception $e) {
+                logger()->error("Gagal mengirim email store JO: " . $e->getMessage());
+            }
+        }
 
         return redirect()->route('dashboard')
             ->with('success', 'Job Order berhasil dibuat dan dikirim ke Section Head untuk persetujuan.');
@@ -535,6 +550,15 @@ class JobOrderController extends Controller
             ]);
         });
 
+        // Kirim email penugasan ke Team Leader terpilih
+        if ($teamLeader && $teamLeader->email) {
+            try {
+                Mail::to($teamLeader->email)->send(new JobOrderNotification($jobOrder, 'assigned_to_tl', 'Team Leader'));
+            } catch (\Exception $e) {
+                logger()->error("Gagal mengirim email penugasan TL: " . $e->getMessage());
+            }
+        }
+
         return back()->with('success', "Job Order berhasil ditandatangani dan ditugaskan ke {$teamLeader->name}.");
     }
 
@@ -611,6 +635,70 @@ class JobOrderController extends Controller
             $jobOrder->update($updates);
         });
 
+        // Kirim notifikasi email berdasarkan status baru
+        $statusAfter = $jobOrder->fresh()->status;
+
+        if ($statusAfter === 'in_queue') {
+            // Kirim email ke Section Head Pelaksana (Destination Section Head) untuk ditugaskan ke Team Leader
+            $sectionHead = User::where('department_id', $jobOrder->destination_department_id)
+                ->where('role', 'section_head')
+                ->first();
+            if ($sectionHead && $sectionHead->email) {
+                try {
+                    Mail::to($sectionHead->email)->send(new JobOrderNotification($jobOrder, 'needs_assignment', 'Section Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email in_queue JO: " . $e->getMessage());
+                }
+            }
+        } elseif ($statusAfter === 'pending_origin_dept_head') {
+            // Kirim email ke Dept Head Pemohon (Origin Dept Head) untuk meminta persetujuan / ttd
+            $deptHead = User::where('department_id', $jobOrder->origin_department_id)
+                ->where('role', 'dept_head')
+                ->first();
+            if ($deptHead && $deptHead->email) {
+                try {
+                    Mail::to($deptHead->email)->send(new JobOrderNotification($jobOrder, 'pending_signature', 'Department Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email pending_origin_dept_head JO: " . $e->getMessage());
+                }
+            }
+        } elseif ($statusAfter === 'pending_destination_dept_head') {
+            // Kirim email ke Dept Head Pelaksana (Destination Dept Head) untuk meminta persetujuan / ttd
+            $deptHead = User::where('department_id', $jobOrder->destination_department_id)
+                ->where('role', 'dept_head')
+                ->first();
+            if ($deptHead && $deptHead->email) {
+                try {
+                    Mail::to($deptHead->email)->send(new JobOrderNotification($jobOrder, 'pending_signature', 'Department Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email pending_destination_dept_head JO: " . $e->getMessage());
+                }
+            }
+        } elseif ($statusAfter === 'completed') {
+            // Kirim email ke Section Head Pemohon (Origin Section Head) bahwa perbaikan telah selesai
+            $sectionHead = User::where('department_id', $jobOrder->origin_department_id)
+                ->where('role', 'section_head')
+                ->first();
+            if ($sectionHead && $sectionHead->email) {
+                try {
+                    Mail::to($sectionHead->email)->send(new JobOrderNotification($jobOrder, 'completed', 'Section Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email completed JO (SH): " . $e->getMessage());
+                }
+            }
+            // Kirim email ke Dept Head Pemohon (Origin Dept Head) bahwa perbaikan telah selesai
+            $deptHead = User::where('department_id', $jobOrder->origin_department_id)
+                ->where('role', 'dept_head')
+                ->first();
+            if ($deptHead && $deptHead->email) {
+                try {
+                    Mail::to($deptHead->email)->send(new JobOrderNotification($jobOrder, 'completed', 'Department Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email completed JO (DH): " . $e->getMessage());
+                }
+            }
+        }
+
         $message = $action === 'approved'
             ? 'Job Order berhasil ditandatangani dan diteruskan.'
             : 'Job Order telah ditolak.';
@@ -675,6 +763,17 @@ class JobOrderController extends Controller
         ];
 
         if ($newStatus === 'pending_destination_dept_head') {
+            // Kirim email ke Dept Head Pelaksana (Destination Dept Head) untuk meminta persetujuan / ttd
+            $deptHead = User::where('department_id', $jobOrder->destination_department_id)
+                ->where('role', 'dept_head')
+                ->first();
+            if ($deptHead && $deptHead->email) {
+                try {
+                    Mail::to($deptHead->email)->send(new JobOrderNotification($jobOrder, 'pending_signature', 'Department Head'));
+                } catch (\Exception $e) {
+                    logger()->error("Gagal mengirim email pending_destination_dept_head JO dari TL: " . $e->getMessage());
+                }
+            }
             return redirect()->route('job-orders.show', $jobOrder)->with('success', $labels[$newStatus]);
         }
 
